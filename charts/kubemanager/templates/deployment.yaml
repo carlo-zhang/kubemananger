@@ -1,0 +1,117 @@
+{{- include "kubemanager.validate" . -}}
+{{- $selector := deepCopy .Values.nodeSelector -}}
+{{- if not .Values.database.enabled -}}
+  {{- $selector = mergeOverwrite $selector .Values.storage.hostPath.nodeSelector -}}
+{{- end -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubemanager.fullname" . }}
+  labels:
+    {{- include "kubemanager.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "kubemanager.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kubemanager.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "kubemanager.serviceAccountName" . }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if $selector }}
+      nodeSelector:
+        {{- toYaml $selector | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      {{- if and (not .Values.database.enabled) .Values.storage.hostPath.fixPermissions }}
+      initContainers:
+        - name: hostpath-permissions
+          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-ec", "chown -R 65532:65532 /data"]
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      {{- end }}
+      containers:
+        - name: kubemanager
+          image: {{ printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - {name: HELM_DRIVER, value: configmap}
+            - {name: KUBEMANAGER_DATA_DIR, value: /data}
+            - {name: KUBEMANAGER_RESOURCE_OWNER, value: {{ .Values.settings.resourceOwner | quote }}}
+            - {name: KUBEMANAGER_MAX_LOGIN_FAILURES, value: {{ .Values.settings.maxLoginFailures | quote }}}
+            - {name: KUBEMANAGER_LOGIN_LOCKOUT_MINUTES, value: {{ .Values.settings.loginLockoutMinutes | quote }}}
+            - {name: AUDIT_RETENTION_DAYS, value: {{ .Values.settings.auditRetentionDays | quote }}}
+            - {name: AUDIT_BACK_RETENTION_DAYS, value: {{ .Values.settings.auditBackRetentionDays | quote }}}
+            - {name: DATABASE_DRIVER, value: {{ ternary .Values.database.type "sqlite" .Values.database.enabled | quote }}}
+            - {name: DATABASE_ACCESS_TYPE, value: readwrite}
+            {{- if .Values.database.enabled }}
+            - {name: DATABASE_TLS_MODE, value: disabled}
+            - name: DATABASE_DSN
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: database-dsn}}
+            {{- end }}
+            - name: KUBEMANAGER_ADMIN_USERNAME
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.authSecretName" . }}, key: admin-username}}
+            - name: KUBEMANAGER_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.authSecretName" . }}, key: admin-password}}
+            - name: KUBEMANAGER_CREDENTIAL_KEY
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.authSecretName" . }}, key: credential-key}}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_RAW"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if not .Values.database.enabled }}
+            - name: data
+              mountPath: /data
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if not .Values.database.enabled }}
+        - name: data
+          hostPath:
+            path: {{ .Values.storage.hostPath.path | quote }}
+            type: {{ .Values.storage.hostPath.type }}
+        {{- end }}

@@ -1,0 +1,15 @@
+.endpoint-health-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.endpoint-health-grid>div{padding:12px 14px;border:1px solid #263d54;border-radius:10px;background:#091522}.endpoint-health-grid span{display:block;color:#71879d;font-size:11px}.endpoint-health-grid b{display:block;margin-top:5px;color:#dce9f5;font-size:20px}.endpoint-health-grid .healthy b{color:#66dfa4}.endpoint-health-grid .unhealthy b{color:#ff9b7d}.endpoint-target{display:grid;gap:3px}.endpoint-target small{color:#71869b}.endpoint-addresses{display:flex;gap:4px;flex-wrap:wrap}.endpoint-addresses code{padding:3px 6px;border:1px solid #243b52;border-radius:5px;background:#07101a;color:#bde8d0}.light-theme .endpoint-health-grid>div{background:#f7f9fc;border-color:#d5e0eb}.light-theme .endpoint-health-grid b{color:#213248}.light-theme .endpoint-addresses code{background:#edf3f8;border-color:#d2deea;color:#29445b}
+@media(max-width:700px){.endpoint-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.service-backend-section .container-head{gap:12px}
+.service-backend-section .container-head .badge{white-space:nowrap}
+.service-backend-section .resource-table{min-width:730px}
+.service-backend-section td{vertical-align:middle}
+.service-backend-section td:first-child code{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.service-backend-pod{display:inline-block;max-width:220px;padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:600;text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}
+.service-backend-pod:hover,.service-backend-pod:focus-visible{color:var(--cyan);text-decoration:underline}
+.service-backend-unlisted{opacity:.78}
+.service-backend-unlisted td:nth-child(3) small{display:block;color:var(--muted);font-size:10px}
+.service-backend-actions{display:flex;flex-wrap:nowrap;gap:4px}
+.service-backend-actions button{white-space:nowrap}
+@media(max-width:700px){.service-backend-section .container-head{align-items:flex-start;flex-direction:column}.service-backend-section .container-head .badge{white-space:normal}}

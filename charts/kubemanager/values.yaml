@@ -1,0 +1,86 @@
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/carlo-zhang/kubemananger
+  tag: "0.0.1"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: ""
+rbac:
+  # The platform manages cluster-scoped resources. Disable only when a separate
+  # binding grants the service account the needed permissions.
+  clusterAdmin: true
+
+service:
+  type: ClusterIP
+  port: 80
+  nodePort: null
+
+# For a new installation, provide both secrets through an existing Secret or
+# set the values below in a private values file. Never commit real credentials.
+auth:
+  existingSecret: ""
+  adminUsername: admin
+  adminPassword: ""
+  credentialKey: ""
+
+database:
+  enabled: true
+  type: postgres # postgres or mysql
+  # Empty fields select postgres:16-alpine or mysql:8.4 by database.type.
+  image:
+    repository: ""
+    tag: ""
+    pullPolicy: IfNotPresent
+  auth:
+    existingSecret: ""
+    name: kubemanager
+    user: kubemanager
+    password: ""
+    rootPassword: "" # required only for built-in MySQL
+  persistence:
+    size: 8Gi
+    storageClass: "" # empty uses the cluster default; "-" disables dynamic provisioning
+    accessModes:
+      - ReadWriteOnce
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  nodeSelector: {}
+
+# Used only when database.enabled=false. The application then uses SQLite on
+# one labeled node, with a hostPath directory mounted at /data.
+storage:
+  hostPath:
+    path: /var/lib/kubemanager
+    type: DirectoryOrCreate
+    nodeSelector: {}
+    fixPermissions: true
+
+nodeSelector: {}
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+settings:
+  resourceOwner: kubemanager
+  maxLoginFailures: 5
+  loginLockoutMinutes: 15
+  auditRetentionDays: 90
+  auditBackRetentionDays: 30
+
+extraEnv: []

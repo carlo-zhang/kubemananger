@@ -1,0 +1,17 @@
+.permission-hidden,.permission-write-hidden{display:none!important}
+.permission-scope-card{width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+.permission-scope-note{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px;padding:13px 15px;border:1px solid #244b58;border-radius:10px;background:#0d2830;color:#bceff1}
+.permission-scope-note b{flex:0 0 auto}.permission-scope-note span{color:var(--muted);font-size:13px;line-height:1.55}
+.permission-scope-note.warning{border-color:#70552a;background:#2a2111;color:#ffe0a4}
+.permission-role-templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.permission-role-templates>div{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#091320;color:var(--muted)}
+.permission-role-templates>div.active{border-color:#31c9d0;background:#0c2932;color:var(--text)}
+.permission-role-templates b{font-size:13px}.permission-role-templates span{font-size:12px;line-height:1.45}
+.permission-list-section{margin:0}.permission-scope-head,.permission-scope-row{display:grid;grid-template-columns:minmax(210px,1.2fr) minmax(220px,1.3fr) minmax(120px,.55fr) 36px;gap:10px;align-items:center}
+.permission-scope-head{padding:0 4px 7px;color:var(--muted);font-size:12px}.permission-scope-row{padding:8px 0;border-top:1px solid var(--line)}
+.permission-scope-row select,.permission-scope-row input{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#08111e;color:var(--text)}
+.permission-remove{width:36px;height:36px;border:1px solid #6e3040;border-radius:8px;background:#2d111a;color:#ffb1be;cursor:pointer}
+.permission-empty{padding:24px 12px}.permission-loading{padding:42px;text-align:center;color:var(--muted)}
+.light-theme .permission-role-templates>div,.light-theme .permission-scope-row select,.light-theme .permission-scope-row input{background:#f8fafc;color:#1c2b3e}
+.light-theme .permission-scope-note{background:#edfafa;color:#176872;border-color:#a8dfe3}.light-theme .permission-scope-note.warning{background:#fff9e9;color:#805d18;border-color:#e8d391}
+@media(max-width:760px){.permission-role-templates{grid-template-columns:1fr}.permission-scope-head{display:none}.permission-scope-row{grid-template-columns:1fr}.permission-remove{width:100%}}

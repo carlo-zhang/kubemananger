@@ -1,0 +1,56 @@
+.role-module-hidden{display:none!important}
+.platform-group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;padding:16px}
+.role-toolbar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.role-toolbar .role-search-field{display:grid;flex:1 1 340px;min-width:200px;gap:5px;color:var(--muted);font-size:10px}
+.role-search-control{display:flex;align-items:center;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--field-bg,#07101c);overflow:hidden}
+.role-search-control select,.role-search-control input{height:32px;min-width:0;border:0!important;border-radius:0!important;outline:0;background:transparent!important;color:var(--text);box-shadow:none!important}
+.role-search-control select{flex:0 0 122px;width:122px;padding:0 8px;border-right:1px solid var(--line)!important}
+.role-search-control input{flex:1 1 auto;width:100%;padding:0 10px}
+.role-search-control:focus-within{border-color:var(--cyan);box-shadow:0 0 0 2px color-mix(in srgb,var(--cyan) 12%,transparent)}
+.role-toolbar>#platformRoleCreate,.role-toolbar>#rbacTemplateCreate{height:34px;min-height:34px;flex:0 0 auto;white-space:nowrap}
+.role-toolbar>.role-refresh{height:34px;min-height:34px;width:34px;min-width:34px}
+.module-filterbar.role-toolbar:not(.audit-commandbar)>#platformRoleRefresh{width:34px;min-width:34px;max-width:34px;padding:0}
+.module-filterbar.role-toolbar:not(.audit-commandbar)>#rbacTemplateCreate{margin-left:0;order:0}
+.platform-role-list-wrap{padding:0 12px 12px}
+.platform-role-list{display:grid;gap:4px}
+.platform-role-card,.platform-group-card{border:1px solid var(--line);border-radius:12px;background:rgba(8,17,30,.72)}
+.platform-role-card{overflow:hidden;border-radius:8px}
+.platform-role-card>summary{display:flex;align-items:center;min-height:42px;padding:7px 11px;cursor:pointer;list-style:none}
+.platform-role-card>summary::-webkit-details-marker{display:none}
+.platform-role-card[open]>summary{background:color-mix(in srgb,var(--cyan) 5%,transparent)}
+.platform-role-card-body{display:grid;gap:8px;padding:9px 11px 11px;border-top:1px solid var(--line)}
+.platform-group-card{display:flex;flex-direction:column;gap:13px;padding:16px}
+.role-card-head,.role-card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.role-card-head{width:100%;min-width:0}
+.role-card-head>div{display:flex;min-width:0;align-items:center;gap:9px}
+.role-card-head b,.platform-group-card b{font-size:13px}
+.role-card-head code{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:10px;white-space:nowrap}
+.role-summary-meta{display:flex!important;align-items:center;gap:7px!important;color:var(--muted);font-size:10px;white-space:nowrap}
+.role-summary-meta i{font-style:normal;transition:transform .15s ease}
+.platform-role-card[open] .role-summary-meta i{transform:rotate(180deg)}
+.platform-role-card-body>p,.platform-group-card>div>span{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.role-module-list,.group-members{display:flex;flex-wrap:wrap;gap:6px}
+.role-module-list span,.group-members span{padding:3px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}
+.platform-role-card.built-in{border-color:rgba(54,209,220,.28)}
+.role-card-foot{padding-top:8px;border-top:1px solid var(--line)}
+.role-refresh{min-width:38px;padding:0;font-size:18px}
+.role-pagination{padding:9px 0 0}
+.role-pagination label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.role-pagination select{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--field-bg,#07101c);color:var(--text)}
+.platform-role-form,.platform-group-form{width:min(820px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+.role-module-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.role-module-checks label,.group-user-checks label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.role-module-checks input,.group-user-checks input{width:auto}
+.platform-group-card dl{display:grid;grid-template-columns:72px 1fr;gap:7px;margin:0;font-size:12px}
+.platform-group-card dt{color:var(--muted)}
+.platform-group-card dd{margin:0}
+.platform-group-card .row-actions{margin-top:auto}
+.group-user-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto;margin-top:10px}
+.group-user-checks label span{display:flex;flex-direction:column}
+.group-user-checks small{color:var(--muted)}
+.compact-confirm{width:min(500px,calc(100vw - 32px))}
+.light-theme .platform-role-card,.light-theme .platform-group-card{background:#fff}
+.light-theme .role-search-control{background:#fff}
+.light-theme .role-pagination select{background:#fff;color:#1c2b3e}
+@media(max-width:720px){.platform-group-grid{grid-template-columns:1fr}.role-module-checks,.group-user-checks{grid-template-columns:1fr}.role-card-head,.role-card-foot{align-items:stretch;flex-direction:column}.role-summary-meta{flex-wrap:wrap;white-space:normal}.role-pagination{flex-wrap:wrap}}
+@media(max-width:760px){.module-filterbar.role-toolbar:not(.audit-commandbar){display:flex;flex-wrap:wrap}.role-toolbar .role-search-field{flex-basis:100%}.role-toolbar>#platformRoleCreate,.role-toolbar>#rbacTemplateCreate{flex:1 1 auto}.role-card-head>div{flex-wrap:wrap;gap:4px 8px}}

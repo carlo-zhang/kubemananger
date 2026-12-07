@@ -1,0 +1,17 @@
+{{- if .Values.database.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kubemanager.databaseName" . }}
+  labels:
+    {{- include "kubemanager.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  clusterIP: None
+  ports:
+    - name: {{ .Values.database.type }}
+      port: {{ ternary 5432 3306 (eq .Values.database.type "postgres") }}
+      targetPort: database
+  selector:
+    {{- include "kubemanager.databaseSelectorLabels" . | nindent 4 }}
+{{- end }}

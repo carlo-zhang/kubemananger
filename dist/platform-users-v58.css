@@ -1,0 +1,68 @@
+.admin-tabs{display:none!important}
+.platform-user-filter{align-items:flex-end;margin-bottom:14px}
+.platform-user-filter .resource-search{min-width:260px}
+.platform-user-filter .primary-action{margin-left:auto}
+.platform-user-table td:nth-child(2) b,.platform-user-table td:nth-child(2) small{display:block}
+.platform-user-table td:nth-child(2) small{margin-top:5px;color:#71869e}
+.platform-role,.platform-user-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #38506a;border-radius:12px;background:#102033;color:#abc2d8;font-size:11px;white-space:nowrap}
+.platform-role.role-admin{border-color:#7a5b2f;background:#2b1c0d;color:#f3c77f}
+.platform-role.role-editor{border-color:#276a70;background:#0d292d;color:#72dce4}
+.platform-role.role-viewer{border-color:#3e536e;background:#111e30;color:#9db3cc}
+.platform-user-status i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.platform-user-status.active{border-color:#28634f;background:#0d281e;color:#65d9ad}
+.platform-user-status.disabled,.platform-user-status.expired{border-color:#6a3b43;background:#2a1117;color:#ef8998}
+.platform-user-protected{color:#758aa2;font-size:11px}
+.platform-user-form{width:min(720px,calc(100vw - 24px))}
+.platform-user-form label small{display:block;margin-top:6px;color:#7489a0;font-size:10px}
+.platform-password-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:7px}
+.platform-password-field input{margin-top:0!important}
+.platform-password-field button{min-width:58px;border:1px solid #2c4059;border-radius:8px;background:#101b2a;color:#91a7bd;cursor:pointer}
+.platform-user-delete{width:min(560px,calc(100vw - 24px))}
+.platform-user-delete-warning{display:grid;gap:5px;margin:0 0 18px;padding:14px;border:1px solid #7f3e4b;border-radius:10px;background:#31131c;color:#ffb8c4}
+.platform-user-delete-warning span{color:#cc8c98;font-size:12px}
+.platform-user-delete label{display:block;color:#91a5ba;font-size:12px}
+.platform-user-delete label code{margin-left:5px;color:#ff9eae}
+.platform-user-delete label input{display:block;width:100%;height:42px;margin-top:9px;padding:0 12px;border:1px solid #3a4e68;border-radius:8px;background:#07101c;color:#e3edf7;outline:0}
+.database-state.connected{color:#60d9aa}.database-state.unavailable{color:#ef8998}
+
+.platform-session{display:flex;align-items:center;gap:6px;margin-left:4px;padding-left:12px;border-left:1px solid var(--line)}
+.head-actions .platform-session-user{display:flex;width:auto;height:42px;align-items:center;gap:8px;padding:3px 8px 3px 4px;border:1px solid transparent;background:transparent}
+.platform-session-user>span{display:grid;width:32px;height:32px;place-items:center;border-radius:9px;background:linear-gradient(135deg,#34d9d5,#497af4);color:#fff;font-size:12px;font-weight:800}
+.platform-session-user i{display:grid;gap:2px;text-align:left;font-style:normal}.platform-session-user b{color:var(--text);font-size:11px}.platform-session-user small{color:var(--muted);font-size:9px}
+.head-actions .platform-logout{width:auto;height:32px;padding:0 9px;font-size:10px}
+
+.platform-login-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 75% 15%,#173e6655,transparent 34%),radial-gradient(circle at 15% 85%,#075b5350,transparent 36%),#050912}
+.platform-login-card{width:min(440px,100%);padding:34px;border:1px solid #29425e;border-radius:18px;background:#0c1422e8;box-shadow:0 35px 100px #000a;backdrop-filter:blur(24px)}
+.platform-login-brand{display:flex;align-items:center;gap:12px}.platform-login-brand .brand-mark{flex:0 0 auto}.platform-login-brand b,.platform-login-brand span{display:block}.platform-login-brand b{color:#e8f2ff;font-size:19px}.platform-login-brand span{margin-top:3px;color:#617894;font-size:9px;letter-spacing:2.2px}
+.platform-login-copy{margin:30px 0 22px}.platform-login-copy>span{color:#4bd9df;font-size:10px;letter-spacing:2px}.platform-login-copy h1{margin:8px 0 7px;color:#eef5ff;font-size:25px}.platform-login-copy p{margin:0;color:#71849c;font-size:12px}
+#platformLoginForm{display:grid;gap:15px}#platformLoginForm label{display:grid;gap:7px;color:#92a5bb;font-size:11px}#platformLoginForm input{width:100%;height:44px;padding:0 12px;border:1px solid #2b405a;border-radius:9px;background:#07101c;color:#e5eef8;outline:0}#platformLoginForm input:focus{border-color:#3bd6df;box-shadow:0 0 0 3px #3bd6df16}.platform-login-submit{width:100%;height:44px;margin-top:2px}
+body.platform-auth-locked{overflow:hidden}body.platform-auth-locked>.sidebar,body.platform-auth-locked>main,body.platform-auth-locked>.aurora,body.platform-auth-locked>.noise{visibility:hidden}
+
+body[data-platform-role="editor"] .admin-nav-group [data-admin="users"],body[data-platform-role="viewer"] .admin-nav-group [data-admin="users"]{display:none}
+body[data-platform-role="editor"] #platformUserCreate,body[data-platform-role="editor"] .platform-user-table .row-actions,body[data-platform-role="viewer"] #platformUserCreate,body[data-platform-role="viewer"] .platform-user-table .row-actions{display:none!important}
+body[data-platform-role="viewer"] #createBtn,body[data-platform-role="viewer"] #addCluster,body[data-platform-role="viewer"] .action-btn.primary-action:not(.close):not(.platform-login-submit),body[data-platform-role="viewer"] .row-actions .danger,body[data-platform-role="viewer"] button.danger{display:none!important}
+body[data-platform-role="viewer"] .account-security-card .action-btn.primary-action,body[data-platform-role="viewer"] .account-security-card button.danger,body[data-platform-role="viewer"] .mandatory-password-modal .action-btn.primary-action{display:inline-flex!important}
+
+.light-theme .platform-role,.light-theme .platform-user-status{background:#f5f8fb;border-color:#cbd8e5;color:#42576e}
+.light-theme .platform-role.role-admin{background:#fff7e8;border-color:#e5c58e;color:#8a5a13}.light-theme .platform-role.role-editor{background:#eaf9fa;border-color:#9bd7db;color:#126b73}.light-theme .platform-user-status.active{background:#eefaf5;border-color:#9bd7bd;color:#17764d}.light-theme .platform-user-status.disabled,.light-theme .platform-user-status.expired{background:#fff1f3;border-color:#e6a9b3;color:#a13249}
+.light-theme .platform-user-delete-warning{background:#fff0f3;border-color:#e3a4b1;color:#a02e47}.light-theme .platform-user-delete-warning span{color:#8c5060}.light-theme .platform-user-delete label input{background:#fff;color:#1c2b3e;border-color:#cbd7e3}
+.light-theme .platform-password-field button{background:#f4f8fb;color:#42566e;border-color:#ccd8e5}
+.light-theme .platform-login-overlay{background:radial-gradient(circle at 75% 15%,#dceeff,transparent 34%),radial-gradient(circle at 15% 85%,#d7f4ef,transparent 36%),#eef4f9}.light-theme .platform-login-card{border-color:#cfdae6;background:#ffffffed;box-shadow:0 35px 100px #526b8730}.light-theme .platform-login-brand b,.light-theme .platform-login-copy h1{color:#172235}.light-theme #platformLoginForm input{background:#f8fafc;color:#1c2b3e;border-color:#cdd8e5}
+
+@media(max-width:700px){.platform-user-filter>*{width:100%!important;min-width:100%!important}.platform-user-filter .primary-action{margin-left:0}.platform-session-user i,.platform-logout{display:none!important}.platform-session{padding-left:4px}.head-actions .platform-session-user{padding:3px}.platform-login-card{padding:26px 22px}.platform-user-form .form-grid{grid-template-columns:1fr}}
+
+.platform-security-flags{display:flex;max-width:190px;flex-wrap:wrap;gap:5px}.platform-security-flags span{padding:4px 7px;border:1px solid #354b64;border-radius:999px;color:#8095ac;font-size:9px;white-space:nowrap}.platform-security-flags span.ok{border-color:#28634f;color:#65d9ad}.platform-security-flags span.warn{border-color:#7a5b2f;color:#f3c77f}.platform-security-flags span.danger{border-color:#6a3b43;color:#ef8998}
+.platform-security-settings,.platform-password-reset,.account-security-card{width:min(620px,calc(100vw - 24px))}.platform-security-settings .immutable-note{margin-top:14px}.account-security-summary{margin-bottom:16px}.security-ok{color:#65d9ad!important}.security-muted{color:#8297ad!important}
+.totp-setup,.totp-disable{display:grid;gap:13px;margin-top:16px}.totp-setup ol{display:grid;gap:6px;margin:0;padding-left:20px;color:var(--muted);font-size:11px}.totp-setup label,.totp-disable label{display:grid;gap:7px;color:var(--muted);font-size:11px}.totp-setup input,.totp-disable input,.account-security-card input,.platform-password-reset>label input{width:100%;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--field-bg,#07101c);color:var(--text);outline:0}.copy-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.totp-setup details{overflow-wrap:anywhere;color:var(--muted);font-size:10px}.totp-setup details code{display:block;margin-top:7px;padding:9px;border-radius:7px;background:#060d17;color:#86a4bd}
+.mandatory-password-modal{z-index:1100;background:#050912e8}.mandatory-password-modal .manage-card{box-shadow:0 30px 100px #000c}
+.account-password-card{display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden;scrollbar-gutter:auto}
+.account-password-card>.manage-head{flex:0 0 auto;margin-bottom:0}
+.account-password-content{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 2px;overscroll-behavior:contain}
+.account-password-policy{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.account-password-footer{flex:0 0 auto;margin-top:0;padding-top:14px;border-top:1px solid var(--line);background:var(--panel,#101827)}
+.account-password-footer .primary-action{display:inline-flex!important;align-items:center;justify-content:center;min-width:132px}
+body[data-platform-role="viewer"] .manage-modal .account-security-card .action-btn.primary-action{display:inline-flex!important}
+.account-password-footer .primary-action:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.account-password-card{max-height:calc(100dvh - 16px)}.account-password-content .form-grid{grid-template-columns:1fr}.account-password-footer .primary-action{flex:1 1 100%}}
+.platform-user-table .row-actions{min-width:210px;flex-wrap:wrap}.platform-user-table td{vertical-align:middle}
+.light-theme .platform-security-flags span{background:#f8fafc}.light-theme .totp-setup details code{background:#eff4f8;color:#38516b}.light-theme .mandatory-password-modal{background:#edf3f9e8}

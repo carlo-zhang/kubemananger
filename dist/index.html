@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>kubemanager</title>
+  <link rel="icon" type="image/png" href="favicon-kubemanager-v1.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="brand-update.css" />
+  <link rel="stylesheet" href="manager.css" />
+  <link rel="stylesheet" href="audit-persistence-v60.css" />
+  <link rel="stylesheet" href="platform.css" />
+  <link rel="stylesheet" href="platform-v2.css" />
+  <link rel="stylesheet" href="wizard-v3.css" />
+  <link rel="stylesheet" href="layout-fixes.css" />
+  <link rel="stylesheet" href="workloads-v3.css" />
+  <link rel="stylesheet" href="services-v2.css" />
+  <link rel="stylesheet" href="configs-v2.css" />
+  <link rel="stylesheet" href="nav-v2.css" />
+  <link rel="stylesheet" href="terminal-v5.css" />
+  <link rel="stylesheet" href="responsive-v7.css" />
+  <link rel="stylesheet" href="yaml-auto-validate-v17.css" />
+  <link rel="stylesheet" href="vendor/xterm/xterm.css" />
+  <link rel="stylesheet" href="terminal-xterm-v40.css" />
+  <link rel="stylesheet" href="cluster-shell-v61.css" />
+  <link rel="stylesheet" href="service-endpoints-v41.css" />
+  <link rel="stylesheet" href="cluster-management-v42.css" />
+  <link rel="stylesheet" href="workload-editor-v43.css" />
+  <link rel="stylesheet" href="helm-lifecycle-v44.css" />
+  <link rel="stylesheet" href="metrics-snapshot-v45.css" />
+  <link rel="stylesheet" href="workload-kinds-v46.css" />
+  <link rel="stylesheet" href="workload-batch-v47.css" />
+  <link rel="stylesheet" href="gateway-routes-v48.css" />
+  <link rel="stylesheet" href="cluster-validation-v49.css" />
+  <link rel="stylesheet" href="workload-detail-actions-v50.css" />
+  <link rel="stylesheet" href="node-management-v51.css" />
+  <link rel="stylesheet" href="platform-consistency-v52.css" />
+  <link rel="stylesheet" href="responsive-polish-v53.css" />
+  <link rel="stylesheet" href="operation-dialogs-v54.css" />
+  <link rel="stylesheet" href="workload-quick-manage-v55.css" />
+  <link rel="stylesheet" href="resource-consistency-v56.css" />
+  <link rel="stylesheet" href="rbac-management-v57.css" />
+  <link rel="stylesheet" href="manifest-tools-v59.css" />
+  <link rel="stylesheet" href="platform-users-v58.css" />
+  <link rel="stylesheet" href="access-network-v60.css" />
+  <link rel="stylesheet" href="network-access-ux-v62.css" />
+  <link rel="stylesheet" href="overview-polish-v62.css" />
+  <link rel="stylesheet" href="workload-ownership-v62.css" />
+  <link rel="stylesheet" href="user-permissions-v61.css" />
+  <link rel="stylesheet" href="platform-roles-v62.css" />
+  <link rel="stylesheet" href="helm-catalog-v63.css" />
+  <link rel="stylesheet" href="platform-settings-v63.css" />
+  <link rel="stylesheet" href="gpu-platform-v72.css" />
+  <link rel="stylesheet" href="responsive-tables-v64.css" />
+  <link rel="stylesheet" href="responsive-workloads-v65.css" />
+  <link rel="stylesheet" href="node-storage-v65.css" />
+  <link rel="stylesheet" href="platform-polish-v65.css" />
+  <link rel="stylesheet" href="toolbar-consistency-v66.css" />
+  <link rel="stylesheet" href="brand-layout-v67.css" />
+  <link rel="stylesheet" href="rbac-templates-v68.css" />
+  <link rel="stylesheet" href="platform-layout-v69.css" />
+  <link rel="stylesheet" href="network-service-v70.css" />
+  <link rel="stylesheet" href="shell-layout-v70.css" />
+  <link rel="stylesheet" href="global-ui-v72.css" />
+  <link rel="stylesheet" href="service-workload-ux-v74.css" />
+  <link rel="stylesheet" href="brand-accent-v76.css" />
+</head>
+<body>
+  <script>try{if(localStorage.getItem('kubemanager.theme')==='light')document.body.classList.add('light-theme');if((localStorage.getItem('kubemanager.view')||'overview')!=='overview')document.body.classList.add('restoring-nonoverview')}catch(_){}</script>
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="noise"></div>
+  <aside class="sidebar">
+    <a class="brand sidebar-platform-brand-v71" href="https://github.com/carlo-zhang/kubemananger" target="_blank" rel="noopener noreferrer" aria-label="打开 kubemanager 项目"><div class="brand-mark"><i></i><i></i><i></i></div><div><b>kubemanager</b></div><span class="brand-project-badge-v71" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.23c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.64 1.58.24 2.76.12 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.72 5.39-5.31 5.68.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg></span></a>
+    <nav id="nav">
+      <button class="active" data-view="overview"><span>⌁</span>总览</button>
+      <button data-view="clusters"><span>⬡</span>节点管理</button>
+      <button data-view="namespaces"><span>▦</span>命名空间</button>
+      <div class="nav-group app-nav-group"><button data-view="applications" id="appNav"><span>◫</span>工作负载<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="applications" data-workload="deployments">部署</button><button data-view="applications" data-workload="statefulsets">有状态集</button><button data-view="applications" data-workload="daemonsets">守护进程集</button><button data-view="applications" data-workload="jobs.batch">任务 Job</button><button data-view="applications" data-workload="cronjobs.batch">定时任务 CronJob</button><button data-view="applications" data-workload="replicasets">副本集 ReplicaSet</button><button data-view="applications" data-workload="pods">容器组 Pod</button></div></div>
+      <div class="nav-group service-nav-group"><button data-view="services" id="serviceNav"><span>⌘</span>网络与服务<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="services" data-network="service">Service 服务</button><button data-view="services" data-network="ingress">Ingress 入口</button><button data-view="services" data-network="ingressclass">Ingress 入口类</button><button data-view="services" data-network="gateway">Gateway 网关</button><button data-view="services" data-network="gatewayclass">Gateway 网关类</button><button data-view="services" data-network="httproute">HTTPRoute 路由</button></div></div>
+      <div class="nav-group helm-nav-group"><button data-view="helm" id="helmNav"><span>▱</span>Helm<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-helm="apps">Helm 应用</button><button data-helm="store">Helm 商店</button><button data-helm="repositories">Helm 仓库</button></div></div>
+      <div class="nav-group config-nav-group"><button data-view="configs" id="configNav"><span>▧</span>配置<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="configs" data-config="configmaps">配置映射 ConfigMap</button><button data-view="configs" data-config="secrets">密钥 Secret</button><button data-view="configs" data-config="validatingwebhooks">验证准入 Webhook</button><button data-view="configs" data-config="mutatingwebhooks">变更准入 Webhook</button></div></div>
+      <div class="nav-group rbac-nav-group"><button data-view="rbac" id="rbacNav"><span>♙</span>访问控制<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-rbac="serviceaccounts">服务账户</button><button data-rbac="roles">角色 Role</button><button data-rbac="rolebindings">角色绑定</button><button data-rbac="clusterroles">集群角色</button><button data-rbac="clusterrolebindings">集群角色绑定</button><button data-access="networkpolicies">网络策略 NetworkPolicy</button></div></div>
+      <div class="nav-group resource-nav-group"><button data-view="resources" id="resourceNav"><span>◇</span>CRD<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="resources" data-resource="crd">自定义资源</button></div></div>
+      <div class="nav-group storage-nav-group"><button data-view="storage" id="storageNav"><span>◉</span>存储<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="storage" data-storage="pvc">持久卷声明 PVC</button><button data-view="storage" data-storage="pv">持久卷 PV</button><button data-view="storage" data-storage="sc">存储类 StorageClass</button></div></div>
+      <button data-view="events"><span>◌</span>事件</button>
+      <div class="nav-group admin-nav-group"><button data-view="admin" id="adminNav"><span>⚙</span>平台管理<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="admin" data-admin="users">用户管理</button><button data-view="admin" data-admin="roles">角色管理</button><button data-view="admin" data-admin="groups">用户组</button><button data-view="admin" data-admin="clusters-admin">集群管理</button><button data-view="admin" data-admin="security">安全维护</button><button data-view="admin" data-admin="identity">身份提供商</button><button data-view="admin" data-admin="branding">平台外观</button><button data-view="admin" data-admin="audit">操作审计</button><button data-view="admin" data-admin="forwards">GPU 与端口转发</button><button data-view="admin" data-admin="status">关于平台</button></div></div>
+    </nav>
+  </aside>
+  <main>
+    <header><button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="打开导航" aria-expanded="false">☰</button><div class="mobile-brand">kubemanager</div><div class="header-context"><b>kubemanager</b></div><div class="cluster-context" id="clusterContext"><span>当前集群</span><button class="cluster-switch-trigger-v73" id="clusterSwitchTrigger" type="button" aria-haspopup="dialog" aria-label="切换集群"><i></i><span class="cluster-switch-copy-v73"><strong id="clusterSwitchName">正在读取集群…</strong><small id="clusterSwitchReady">连接中</small></span><em id="clusterEnvironment">—</em><b aria-hidden="true">⌄</b></button><select id="globalCluster" aria-label="当前集群" tabindex="-1" aria-hidden="true"><option>正在读取集群…</option></select></div><div class="head-actions"><div class="online loading"><i></i>正在连接</div></div></header>
+    <section class="content">
+      <div id="overviewView">
+      <div class="page-head"><div><h1>集群总览</h1><p>正在读取集群状态…</p></div><div class="head-buttons"><button class="ghost" id="refresh">↻ 刷新</button><button class="primary" id="addCluster">＋ 添加集群</button></div></div>
+      <div class="status-strip"><div><i></i><b>正在连接集群</b><span>正在读取节点与事件状态</span></div><small>最后同步 <b id="syncTime">—</b></small></div>
+      <div class="metrics">
+        <article><div class="metric-icon cyan">⬡</div><div class="metric-copy"><span>集群</span><strong>—</strong><small>加载中</small></div></article>
+        <article><div class="metric-icon violet">◫</div><div class="metric-copy"><span>节点</span><strong>—</strong><small>加载中</small></div></article>
+        <article><div class="metric-icon blue">◎</div><div class="metric-copy"><span>工作负载</span><strong>—</strong><small>加载中</small></div></article>
+        <article><div class="metric-icon pink">▥</div><div class="metric-copy"><span>Pods</span><strong>—</strong><small>加载中</small></div></article>
+      </div>
+      <div class="grid-main">
+        <article class="panel resource"><div class="panel-head"><div><h2>当前资源使用</h2><p>数据来源：metrics-server</p></div></div><div class="legend"><span><i class="cpu"></i>CPU <b>读取中</b></span><span><i class="mem"></i>内存 <b>读取中</b></span><span><i class="pod"></i>Pods <b>读取中</b></span></div><div class="chart-wrap hidden"><canvas id="trend"></canvas></div></article>
+        <article class="panel alerts"><div class="panel-head"><div><h2>Warning Events</h2><p>近期需要关注的 Kubernetes 事件</p></div></div><div id="alertList" class="empty-state">正在读取事件…</div></article>
+      </div>
+      <article class="panel cluster-panel"><div class="panel-head"><div><h2>节点状态</h2><p>正在读取节点…</p></div><div class="table-tools"><div class="mini-search">⌕ <input id="clusterSearch" placeholder="搜索节点" /></div></div></div><div class="table-wrap"><table><thead><tr><th>节点</th><th>状态</th><th>角色</th><th>版本</th><th>调度</th><th>架构</th><th>容器运行时</th><th>Pods</th><th></th></tr></thead><tbody id="clusterRows"></tbody></table></div></article>
+      </div>
+      <div id="moduleView" class="module-view hidden"></div>
+    </section>
+  </main>
+  <div class="drawer" id="drawer"></div>
+  <div class="toast" id="toast">集群数据已刷新</div>
+  <script src="app.js"></script>
+  <script src="wizard-v3.js"></script>
+  <script src="nodes-v2.js"></script>
+  <script src="workloads-v3.js"></script>
+  <script src="services-v2.js"></script>
+  <script src="configs-v2.js"></script>
+  <script src="nav-v2.js"></script>
+  <script src="filters-v3.js"></script>
+  <script src="responsive-v7.js"></script>
+  <script src="resource-forms-v8.js"></script>
+  <script src="workload-update-v9.js"></script>
+  <script src="ux-v10.js"></script>
+  <script src="workload-form-v11.js"></script>
+  <script src="service-wizard-v12.js"></script>
+  <script src="service-enhance-v13.js"></script>
+  <script src="workload-yaml-v14.js"></script>
+  <script src="service-node-v15.js"></script>
+  <script src="workload-state-yaml-v16.js"></script>
+  <script src="yaml-auto-validate-v17.js"></script>
+  <script src="navigation-state-v18.js"></script>
+  <script src="cluster-context-v23.js"></script>
+  <script src="config-yaml-v19.js"></script>
+  <script src="helm-crd-v20.js"></script>
+  <script src="node-label-tooltip-v21.js"></script>
+  <script src="live-overview-v22.js"></script>
+  <script src="operations-v24.js"></script>
+  <script src="network-v26.js"></script>
+  <script src="config-management-v27.js"></script>
+  <script src="human-ux-v28.js"></script>
+  <script src="resource-relations-v29.js"></script>
+  <script src="diagnostics-v30.js"></script>
+  <script src="autoscaling-v31.js"></script>
+  <script src="events-v32.js"></script>
+  <script src="namespaces-v33.js"></script>
+  <script src="port-forward-v34.js"></script>
+  <script src="forward-sessions-v35.js"></script>
+  <script src="namespace-form-v36.js"></script>
+  <script src="admission-v37.js"></script>
+  <script src="network-classes-v38.js"></script>
+  <script src="ux-state-v39.js"></script>
+  <script src="vendor/xterm/xterm.js"></script>
+  <script src="vendor/xterm/addon-fit.js"></script>
+  <script src="terminal-xterm-v40.js"></script>
+  <script src="service-endpoints-v41.js"></script>
+  <script src="cluster-management-v42.js"></script>
+  <script src="workload-editor-v43.js"></script>
+  <script src="helm-lifecycle-v44.js"></script>
+  <script src="metrics-snapshot-v45.js"></script>
+  <script src="workload-kinds-v46.js"></script>
+  <script src="workload-batch-v47.js"></script>
+  <script src="gateway-routes-v48.js"></script>
+  <script src="cluster-validation-v49.js"></script>
+  <script src="workload-detail-actions-v50.js"></script>
+  <script src="node-management-v51.js"></script>
+  <script src="platform-consistency-v52.js"></script>
+  <script src="responsive-polish-v53.js"></script>
+  <script src="operation-dialogs-v54.js"></script>
+  <script src="workload-quick-manage-v55.js"></script>
+  <script src="resource-consistency-v56.js"></script>
+  <script src="rbac-management-v57.js"></script>
+  <script src="platform-users-v58.js"></script>
+  <script src="manifest-tools-v59.js"></script>
+  <script src="audit-persistence-v60.js"></script>
+  <script src="access-network-v60.js"></script>
+  <script src="cluster-shell-v61.js"></script>
+  <script src="user-permissions-v61.js"></script>
+  <script src="platform-roles-v62.js"></script>
+  <script src="overview-polish-v62.js"></script>
+  <script src="network-access-ux-v62.js"></script>
+  <script src="workload-ownership-v62.js"></script>
+  <script src="platform-settings-v63.js"></script>
+  <script src="helm-catalog-v63.js"></script>
+  <script src="responsive-tables-v64.js"></script>
+  <script src="responsive-workloads-v65.js"></script>
+  <script src="node-storage-v65.js"></script>
+  <script src="platform-polish-v65.js"></script>
+  <script src="brand-layout-v67.js"></script>
+  <script src="rbac-templates-v68.js"></script>
+  <script src="platform-layout-v69.js"></script>
+  <script src="network-service-v70.js"></script>
+  <script src="shell-layout-v70.js"></script>
+  <script src="global-ui-v72.js"></script>
+  <script src="gpu-platform-v72.js"></script>
+  <script src="service-workload-ux-v74.js"></script>
+</body>
+</html>

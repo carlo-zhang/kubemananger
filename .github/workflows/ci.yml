@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Test Go server
+        run: go test ./server
+      - name: Install Helm
+        run: |
+          archive=helm-v3.22.1-linux-amd64.tar.gz
+          curl -fsSLO "https://get.helm.sh/${archive}"
+          curl -fsSLO "https://get.helm.sh/${archive}.sha256sum"
+          printf '%s  %s\n' "$(awk '{print $1}' "${archive}.sha256sum")" "${archive}" | sha256sum -c -
+          tar -xzf "${archive}" linux-amd64/helm
+          sudo install -m 0755 linux-amd64/helm /usr/local/bin/helm
+      - name: Lint and render all database modes
+        run: |
+          auth=(--set-string auth.adminPassword=CIOnlyPassword123 --set-string auth.credentialKey=0123456789abcdef0123456789abcdef)
+          db=(--set-string database.auth.password=CIOnlyDatabasePassword123)
+          helm lint charts/kubemanager --namespace kubemanager-system "${auth[@]}" "${db[@]}"
+          helm template kubemanager charts/kubemanager --namespace kubemanager-system "${auth[@]}" "${db[@]}" >/tmp/kubemanager-postgres.yaml
+          helm template kubemanager charts/kubemanager --namespace kubemanager-system "${auth[@]}" "${db[@]}" --set database.type=mysql --set-string database.auth.rootPassword=CIOnlyRootPassword123 >/tmp/kubemanager-mysql.yaml
+          helm template kubemanager charts/kubemanager --namespace kubemanager-system "${auth[@]}" --set database.enabled=false --set-json 'storage.hostPath.nodeSelector={"kubemanager.io/storage":"enabled"}' >/tmp/kubemanager-sqlite.yaml

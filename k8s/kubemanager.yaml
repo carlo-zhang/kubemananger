@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubemanager-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubemanager
+  namespace: kubemanager-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubemanager-cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: kubemanager
+    namespace: kubemanager-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kubemanager-data
+  namespace: kubemanager-system
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubemanager
+  namespace: kubemanager-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: kubemanager}
+  template:
+    metadata:
+      labels: {app: kubemanager}
+    spec:
+      serviceAccountName: kubemanager
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: kubemanager
+          image: kubemanager:local
+          imagePullPolicy: Never
+          env:
+            - {name: HELM_DRIVER, value: configmap}
+            - {name: KUBEMANAGER_RESOURCE_OWNER, value: carlo}
+            - {name: KUBEMANAGER_MAX_LOGIN_FAILURES, value: "5"}
+            - {name: KUBEMANAGER_LOGIN_LOCKOUT_MINUTES, value: "15"}
+            - name: DATABASE_DRIVER
+              valueFrom: {secretKeyRef: {name: kubemanager-database, key: driver, optional: true}}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: kubemanager-database, key: database-url, optional: true}}
+            - name: DATABASE_DSN
+              valueFrom: {secretKeyRef: {name: kubemanager-database, key: database-dsn, optional: true}}
+            - name: DATABASE_ACCESS_TYPE
+              valueFrom: {secretKeyRef: {name: kubemanager-database, key: access-type, optional: true}}
+            - name: DATABASE_TLS_MODE
+              valueFrom: {secretKeyRef: {name: kubemanager-database, key: tls-mode, optional: true}}
+            - {name: KUBEMANAGER_DATA_DIR, value: /data}
+            - {name: AUDIT_RETENTION_DAYS, value: "90"}
+            - {name: AUDIT_BACK_RETENTION_DAYS, value: "30"}
+            - name: KUBEMANAGER_ADMIN_USERNAME
+              valueFrom: {secretKeyRef: {name: kubemanager-auth, key: admin-username}}
+            - name: KUBEMANAGER_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: kubemanager-auth, key: admin-password}}
+            - name: KUBEMANAGER_ALLOW_WEAK_PASSWORDS
+              valueFrom: {secretKeyRef: {name: kubemanager-auth, key: allow-weak-passwords, optional: true}}
+            - name: KUBEMANAGER_CREDENTIAL_KEY
+              valueFrom: {secretKeyRef: {name: kubemanager-auth, key: credential-key, optional: true}}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_RAW"]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: data, mountPath: /data}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 1Gi}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: kubemanager-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubemanager
+  namespace: kubemanager-system
+spec:
+  selector: {app: kubemanager}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30080
+  type: NodePort

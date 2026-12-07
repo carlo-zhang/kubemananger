@@ -1,0 +1,72 @@
+/* One accent source for the platform chrome and selected controls.  Status colors stay semantic. */
+:root{
+  --platform-accent:var(--platform-primary,var(--cyan));
+  --platform-accent-dark-ink:color-mix(in srgb,var(--platform-accent) 42%,white);
+  --platform-accent-light-ink:color-mix(in srgb,var(--platform-accent) 62%,black);
+  --platform-accent-surface:color-mix(in srgb,var(--platform-accent) 15%,transparent);
+}
+.aurora.a1{background:var(--platform-primary-strong,var(--blue))}
+.aurora.a2{background:var(--platform-accent)}
+.action-btn.primary-action,.primary,.head-buttons .primary{
+  border-color:var(--platform-accent)!important;
+  background:linear-gradient(135deg,var(--platform-accent),var(--platform-primary-strong,var(--blue)))!important;
+  color:var(--platform-primary-contrast,#07121e)!important;
+  box-shadow:0 8px 24px color-mix(in srgb,var(--platform-accent) 22%,transparent);
+}
+.sidebar #nav>button.active,.sidebar .nav-group>button.active,
+.sidebar .nav-sub button.active{
+  border-color:var(--platform-accent)!important;
+  background:var(--platform-accent-surface)!important;
+  color:var(--platform-accent-dark-ink)!important;
+  box-shadow:inset 2px 0 var(--platform-accent)!important;
+}
+.sidebar #nav>button.active>span,.sidebar .nav-group>button.active>span,
+.sidebar .nav-sub button.active:before{color:var(--platform-accent-dark-ink)!important}
+.workload-editor-tabs button.on,.detail-tabs button.on,.create-modes button.on,
+.admin-tabs button.on,.cluster-page-tabs button.on,.network-subnav button.on,
+.workload-subnav button.on,.config-tabs button.on,.service-wizard-steps button.on,
+.helm-release-tabs button.on,.helm-values-tabs button.on,.manifest-tools button.on,
+.audit-scope-tabs button.on,.flow-nav button.on,.subtabs button.on{
+  border-color:var(--platform-accent)!important;
+  background:var(--platform-accent-surface)!important;
+  color:var(--platform-accent-dark-ink)!important;
+  box-shadow:none!important;
+}
+.kind-card.on,.kind-card:hover,.editor-resource-list button.on,
+.cluster-switch-option-v73.selected,.permission-role-templates>div.active{
+  border-color:var(--platform-accent)!important;
+  background:var(--platform-accent-surface)!important;
+}
+.platform-function-menu button:hover,.platform-toolbar-menu button:hover,
+.platform-row-menu-panel button:hover,.detail-function-menu button:hover{
+  background:var(--platform-accent-surface)!important;
+  color:var(--platform-accent-dark-ink)!important;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline-color:var(--platform-accent)!important;
+}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--platform-accent)}
+.light-theme .sidebar #nav>button.active,.light-theme .sidebar .nav-group>button.active,
+.light-theme .sidebar .nav-sub button.active{
+  background:color-mix(in srgb,var(--platform-accent) 12%,white)!important;
+  color:var(--platform-accent-light-ink)!important;
+}
+.light-theme .sidebar #nav>button.active>span,.light-theme .sidebar .nav-group>button.active>span,
+.light-theme .sidebar .nav-sub button.active:before{color:var(--platform-accent-light-ink)!important}
+.light-theme .workload-editor-tabs button.on,.light-theme .detail-tabs button.on,
+.light-theme .create-modes button.on,.light-theme .admin-tabs button.on,
+.light-theme .cluster-page-tabs button.on,.light-theme .network-subnav button.on,
+.light-theme .workload-subnav button.on,.light-theme .config-tabs button.on,
+.light-theme .service-wizard-steps button.on,.light-theme .helm-release-tabs button.on,
+.light-theme .helm-values-tabs button.on,.light-theme .manifest-tools button.on,
+.light-theme .audit-scope-tabs button.on,.light-theme .flow-nav button.on,
+.light-theme .subtabs button.on{
+  background:color-mix(in srgb,var(--platform-accent) 12%,white)!important;
+  color:var(--platform-accent-light-ink)!important;
+}
+.light-theme .platform-function-menu button:hover,.light-theme .platform-toolbar-menu button:hover,
+.light-theme .platform-row-menu-panel button:hover,.light-theme .detail-function-menu button:hover{
+  background:color-mix(in srgb,var(--platform-accent) 11%,white)!important;
+  color:var(--platform-accent-light-ink)!important;
+}

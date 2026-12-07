@@ -1,0 +1,104 @@
+/* Final shared surface for compact actions and predictable local scrolling. */
+.module-view,#moduleView{min-height:0!important}
+body.restoring-nonoverview #overviewView{display:none!important}
+#moduleView>.panel:only-child,#moduleView>.section-box:only-child{min-height:0}
+.panel.content-empty-v72,.section-box.content-empty-v72{min-height:0!important}
+.panel.content-empty-v72 .empty-state,.section-box.content-empty-v72 .empty-state{padding-block:clamp(28px,6vh,56px)}
+
+.table-wrap:not(:has(.platform-row-menu[open])),.resource-table-wrap:not(:has(.platform-row-menu[open])){
+  overflow-x:auto!important;
+  overflow-y:visible!important;
+  scrollbar-gutter:auto!important;
+}
+.resizable-table-v69:not([data-columns-fixed="true"]){
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+}
+.table-wrap table.resizable-table-v69[data-columns-fixed="true"],
+.resource-table-wrap table.resizable-table-v69[data-columns-fixed="true"]{
+  width:var(--resizable-table-width,100%)!important;
+  min-width:var(--resizable-table-width,100%)!important;
+  max-width:none!important;
+}
+
+.compact-icon-action-v72{
+  display:inline-grid!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  flex:0 0 34px!important;
+  padding:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:8px!important;
+  background:var(--field-bg,#08111e)!important;
+  color:var(--muted)!important;
+  place-items:center!important;
+  cursor:pointer;
+}
+.compact-icon-action-v72:hover,.compact-icon-action-v72:focus-visible{border-color:var(--cyan)!important;color:var(--cyan)!important;outline:0}
+.compact-icon-action-v72:disabled{cursor:not-allowed;opacity:.46}
+.compact-icon-action-v72 svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.compact-icon-action-v72.is-loading svg{animation:compact-refresh-v72 .75s linear infinite}
+@keyframes compact-refresh-v72{to{transform:rotate(360deg)}}
+
+/* Create is the primary destination at the far edge; count and compact tools stay together. */
+.module-filterbar:not(.audit-commandbar)>.primary-action:last-child{order:100;margin-left:auto}
+.module-filterbar:not(.audit-commandbar)>.filter-refresh-v72{order:91}
+.module-filterbar:not(.audit-commandbar)>.clear-filters,
+.module-filterbar:not(.audit-commandbar)>[id$="Clear"]{order:90}
+
+.workload-batch-inline-v69{min-height:34px!important;padding:0!important;border:0!important;background:transparent!important}
+.workload-batch-inline-v69>span{margin-right:auto}
+
+.light-theme .compact-icon-action-v72{border-color:#cbd8e5!important;background:#fff!important;color:#52677d!important}
+@media(max-width:760px){
+  .module-filterbar:not(.audit-commandbar)>.primary-action:last-child{margin-left:0}
+}
+/* Boolean form choices are switches. Resource and row multi-selection remain checkboxes. */
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]),
+input[type="checkbox"][role="switch"]{
+  box-sizing:border-box!important;appearance:none!important;position:relative;display:inline-block!important;flex:none!important;
+  width:38px!important;height:22px!important;min-width:38px!important;min-height:22px!important;
+  margin:0!important;padding:0!important;border:1px solid var(--line,#2a3c55)!important;border-radius:999px!important;
+  background:#26394c!important;vertical-align:middle;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease
+}
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"])::after,
+input[type="checkbox"][role="switch"]::after{
+  content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;
+  transition:transform .16s ease
+}
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]):checked,
+input[type="checkbox"][role="switch"]:checked{border-color:var(--cyan,#36dce7)!important;background:var(--cyan,#36dce7)!important}
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]):checked::after,
+input[type="checkbox"][role="switch"]:checked::after{transform:translateX(16px)}
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]):disabled,
+input[type="checkbox"][role="switch"]:disabled{opacity:.48;cursor:not-allowed}
+:is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]):focus-visible,
+input[type="checkbox"][role="switch"]:focus-visible{outline:2px solid var(--cyan,#36dce7)!important;outline-offset:3px}
+.light-theme :is(label.inline-check,label.switch-label,label.settings-toggle,label.settings-policy-toggle,label.idp-check,label.log-previous,label.compact-check,.role-module-checks label,.group-user-checks label,.gateway-method-grid label,.workload-column-popover label,.network-column-settings-v70>div label,.storage-update-options label,.helm-option-grid label)>input[type="checkbox"]:not([data-field="privileged"]):not(:checked),
+.light-theme input[type="checkbox"][role="switch"]:not(:checked){background:#c8d4df!important}
+
+/* Pod log controls use the same field colors and rhythm as the rest of the dialog. */
+.log-card-v24 .manage-head>div{min-width:0}
+.log-card-v24 .manage-head h2{overflow-wrap:anywhere}
+.log-card-v24 .log-tools{gap:8px;margin-bottom:8px}
+.log-card-v24 .log-tools>select{flex:0 1 150px;min-width:120px;max-width:100%}
+.log-card-v24 .log-tools>#logContainer{flex-basis:180px}
+.log-card-v24 .log-previous{display:inline-flex!important;align-items:center;gap:8px;min-height:38px;height:38px;padding:0 11px;border-color:#2a3c55;background:#09121f;color:#c7d7e8;cursor:pointer}
+.log-card-v24 .log-previous:has(input:checked){border-color:#3d8792;background:#102c39;color:#d9f9fa}
+.log-card-v24 .log-searchbar{gap:8px 12px;margin:8px 0}
+.log-card-v24 .log-searchbar>input{flex:1 1 280px;min-width:180px}
+.log-card-v24 .log-searchbar>label{min-height:38px;color:#acbfd1}
+.log-card-v24 .log-searchbar select{height:38px;padding:0 9px}
+.light-theme .log-card-v24 .log-previous{border-color:#cdd8e5;background:#f8fafc;color:#33475f}
+.light-theme .log-card-v24 .log-previous:has(input:checked){border-color:#77b8c2;background:#e9f8fa;color:#175b6a}
+.light-theme .log-card-v24 .log-searchbar>label{color:#42566d}
+.light-theme .log-card-v24 .log-result-meta{color:#5d7189}
+@media(max-width:760px){
+  .log-card-v24 .log-tools>select{flex:1 1 140px}
+  .log-card-v24 .log-tools>#logContainer{flex:1 1 170px}
+  .log-card-v24 .log-searchbar>input{flex-basis:100%}
+}

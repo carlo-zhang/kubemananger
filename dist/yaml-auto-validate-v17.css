@@ -1,0 +1,5 @@
+.yaml-auto-status{margin:10px 0;padding:10px 12px;border:1px solid #2a3c54;border-radius:8px;background:#091522;color:#91a6bc;font-size:13px;white-space:pre-wrap}.yaml-auto-status.checking{color:#7dd3fc}.yaml-auto-status.success{border-color:#176b59;background:#09251f;color:#6ee7b7}.yaml-auto-status.error{border-color:#743246;background:#29131c;color:#fda4af}
+.yaml-validation-note{display:none!important}
+.yaml-editor::placeholder{color:#698093;opacity:.68}
+body.light-theme .yaml-editor::placeholder{color:#91a4b7;opacity:.7}
+.resource:has(.chart-wrap.hidden){height:auto;min-height:150px}.resource:has(.chart-wrap.hidden) .legend{margin-top:22px}.online.warning{color:#ffc264}.online.warning i{background:#ffc264;box-shadow:0 0 8px #ffc264}

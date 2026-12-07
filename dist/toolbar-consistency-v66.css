@@ -1,0 +1,236 @@
+/*
+ * Consistent list toolbars and local overflow.
+ *
+ * Resource pages are assembled by several feature modules.  Keep their
+ * search, refresh and create controls on one visual system without forcing
+ * a wide toolbar (or table) to expand the complete application shell.
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main,
+.content,
+#moduleView,
+.module-view,
+.module-view > *,
+[data-admin-pane] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Older feature modules use module-filterbar while newer ones use
+ * resource-filterbar.  Audit owns a popover layout and is intentionally
+ * excluded here. */
+.module-filterbar:not(.audit-commandbar) {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.module-filterbar:not(.audit-commandbar) > * {
+  min-width: 0;
+}
+
+.module-filterbar:not(.audit-commandbar) .resource-search {
+  flex: 1 1 320px;
+}
+
+.module-filterbar:not(.audit-commandbar) .resource-filter {
+  flex: 0 1 210px;
+}
+
+.module-filterbar:not(.audit-commandbar) .resource-search > input,
+.module-filterbar:not(.audit-commandbar) .resource-filter > input,
+.module-filterbar:not(.audit-commandbar) .resource-filter > select {
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: #08111e;
+  color: var(--text);
+}
+
+.module-filterbar:not(.audit-commandbar) .resource-search > input:focus,
+.module-filterbar:not(.audit-commandbar) .resource-filter > input:focus,
+.module-filterbar:not(.audit-commandbar) .resource-filter > select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+
+.module-filterbar:not(.audit-commandbar) > .action-btn,
+.module-filterbar:not(.audit-commandbar) > .clear-filters,
+.resource-filterbar > .action-btn,
+.resource-filterbar > .clear-filters {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.module-filterbar:not(.audit-commandbar) > div:first-child:not(.resource-search) {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 38px;
+  padding: 9px 3px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.module-filterbar:not(.audit-commandbar) > div:first-child:not(.resource-search) b {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.service-commandbar,
+.config-commandbar {
+  min-width: 0;
+  margin-bottom: 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.module-toolbar,
+.module-toolbar > div,
+.module-toolbar .toolbar-actions,
+.panel-head,
+.panel-head > div,
+.container-head,
+.container-head > div {
+  min-width: 0;
+}
+
+.module-toolbar .toolbar-actions,
+.panel-head > div:last-child,
+.container-head > div:last-child,
+.table-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* A table scrolls inside its card.  No table may create document-level
+ * horizontal scrolling, including tables injected after initial render. */
+.panel:has(> .table-wrap),
+.section-box:has(> .table-wrap) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-wrap,
+.resource-table-wrap {
+  isolation: isolate;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+/* Keep pagination useful when browser width or zoom leaves little room. */
+.pagination,
+.resource-pager-v65,
+.rbac-pagination {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 7px;
+}
+
+.pagination > span,
+.resource-pager-v65 > span,
+.rbac-pagination > span {
+  min-width: 0;
+}
+
+.pagination button,
+.resource-pager-v65 button,
+.rbac-pagination button {
+  white-space: nowrap;
+}
+
+.light-theme .module-filterbar:not(.audit-commandbar),
+.light-theme .service-commandbar,
+.light-theme .config-commandbar {
+  border-color: #d5e0eb;
+  background: #f7f9fc;
+}
+
+.light-theme .module-filterbar:not(.audit-commandbar) .resource-search > input,
+.light-theme .module-filterbar:not(.audit-commandbar) .resource-filter > input,
+.light-theme .module-filterbar:not(.audit-commandbar) .resource-filter > select {
+  border-color: #cdd8e5;
+  background: #fff;
+  color: #1c2b3e;
+}
+
+@media (max-width: 760px) {
+  /* Two compact columns retain useful context without turning every filter
+   * into a full-width row. */
+  .resource-filterbar:not(.workload-filterbar-v65),
+  .module-filterbar:not(.audit-commandbar) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .resource-filterbar:not(.workload-filterbar-v65) > *,
+  .module-filterbar:not(.audit-commandbar) > * {
+    min-width: 0 !important;
+  }
+
+  .resource-filterbar:not(.workload-filterbar-v65) .resource-search,
+  .module-filterbar:not(.audit-commandbar) .resource-search {
+    grid-column: 1 / -1;
+  }
+
+  .module-filterbar:not(.audit-commandbar) > div:first-child:not(.resource-search) {
+    grid-column: 1 / -1;
+  }
+
+  .module-toolbar .toolbar-actions,
+  .panel-head > div:last-child,
+  .container-head > div:last-child {
+    width: 100%;
+  }
+
+  .module-toolbar .toolbar-actions > .action-btn,
+  .panel-head > div:last-child > .action-btn,
+  .container-head > div:last-child > .action-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 460px) {
+  .resource-filterbar:not(.workload-filterbar-v65),
+  .module-filterbar:not(.audit-commandbar) {
+    grid-template-columns: 1fr;
+  }
+
+  .resource-filterbar:not(.workload-filterbar-v65) .resource-search,
+  .module-filterbar:not(.audit-commandbar) .resource-search,
+  .module-filterbar:not(.audit-commandbar) > div:first-child:not(.resource-search) {
+    grid-column: auto;
+  }
+
+  .pagination,
+  .resource-pager-v65,
+  .rbac-pagination {
+    justify-content: flex-start;
+  }
+
+  .pagination > span,
+  .resource-pager-v65 > span,
+  .rbac-pagination > span {
+    flex: 1 0 100%;
+  }
+}

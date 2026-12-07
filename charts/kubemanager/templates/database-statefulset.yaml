@@ -1,0 +1,82 @@
+{{- if .Values.database.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "kubemanager.databaseName" . }}
+  labels:
+    {{- include "kubemanager.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  serviceName: {{ include "kubemanager.databaseName" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kubemanager.databaseSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kubemanager.databaseSelectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.database.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: database
+          image: {{ include "kubemanager.databaseImage" . | quote }}
+          imagePullPolicy: {{ .Values.database.image.pullPolicy }}
+          ports:
+            - name: database
+              containerPort: {{ ternary 5432 3306 (eq .Values.database.type "postgres") }}
+          env:
+            {{- if eq .Values.database.type "postgres" }}
+            - name: POSTGRES_DB
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: database-name}}
+            - name: POSTGRES_USER
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: username}}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: password}}
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            {{- else }}
+            - name: MYSQL_DATABASE
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: database-name}}
+            - name: MYSQL_USER
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: username}}
+            - name: MYSQL_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: password}}
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ include "kubemanager.databaseSecretName" . }}, key: root-password}}
+            {{- end }}
+          readinessProbe:
+            tcpSocket: {port: database}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: database}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ ternary "/var/lib/postgresql/data" "/var/lib/mysql" (eq .Values.database.type "postgres") }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          {{- toYaml .Values.database.persistence.accessModes | nindent 10 }}
+        {{- if eq .Values.database.persistence.storageClass "-" }}
+        storageClassName: ""
+        {{- else if .Values.database.persistence.storageClass }}
+        storageClassName: {{ .Values.database.persistence.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.persistence.size | quote }}
+{{- end }}

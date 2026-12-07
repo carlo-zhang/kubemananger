@@ -1,0 +1,95 @@
+/* The global bar carries account controls; platform identity lives in the sidebar. */
+main > header{height:64px;padding:0 26px;gap:12px}
+.header-platform-mark-v70{display:none!important}
+main>header>.mobile-brand{display:none!important}
+main>header>.head-actions{margin-left:auto}
+
+/* Platform identity and cluster context stay fixed above the scrolling navigation. */
+.sidebar{display:flex!important;overflow:hidden!important;flex-direction:column}
+.sidebar>.brand{display:flex!important;min-width:0;min-height:42px;align-items:center;gap:9px;margin:0 4px 10px;padding:0 7px 10px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;cursor:pointer}
+.sidebar>.brand,.sidebar>.sidebar-cluster-slot-v70{flex:0 0 auto}
+.sidebar>.brand .brand-mark{width:29px;height:29px;flex:0 0 29px}
+.sidebar>.brand .brand-mark i{top:5px;left:5px;width:19px;height:19px}
+.sidebar>.brand>div:nth-child(2){min-width:0}
+.sidebar>.brand b{display:block;max-width:118px;overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.sidebar>.brand-project-badge-v71{display:grid;width:23px;height:23px;flex:0 0 23px;margin-left:auto;border:1px solid var(--line);border-radius:7px;place-items:center;color:var(--muted);letter-spacing:0}
+.sidebar>.brand-project-badge-v71 svg,.sidebar>.brand-project-badge-v71 img{display:block;width:13px;height:13px;fill:currentColor;object-fit:contain}
+.sidebar>.brand:hover{color:var(--cyan)}
+.sidebar>.brand.disabled,.sidebar>.brand[data-project-enabled="false"]{cursor:default}
+.sidebar>.brand.disabled .brand-project-badge-v71,.sidebar>.brand[data-project-enabled="false"] .brand-project-badge-v71{opacity:.45}
+.sidebar>.sidebar-project{display:none!important}
+.sidebar-cluster-slot-v70{margin:0 4px 10px}
+.sidebar-cluster-slot-v70 .cluster-context{display:block!important;width:100%;height:auto;min-height:62px;margin:0;padding:8px 9px;border-radius:10px}
+.sidebar-cluster-slot-v70 .cluster-context>span{display:block!important;margin:0 0 5px;color:var(--muted);font-size:9px;letter-spacing:.04em}
+.sidebar-cluster-slot-v70 .cluster-context>select{display:none!important}
+.cluster-switch-trigger-v73{display:grid;width:100%;min-width:0;grid-template-columns:8px minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.cluster-switch-trigger-v73>i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px #41e5a388}
+.cluster-switch-trigger-v73.unavailable>i{background:var(--red);box-shadow:0 0 8px #ff5d7388}
+.cluster-switch-copy-v73{display:flex;min-width:0;flex-direction:column;gap:1px}
+.cluster-switch-copy-v73 strong,.cluster-switch-copy-v73 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cluster-switch-copy-v73 strong{font-size:11px;font-weight:700}.cluster-switch-copy-v73 small{color:var(--muted);font-size:8px}
+.cluster-switch-trigger-v73>em{display:block!important;max-width:50px;overflow:hidden;padding:3px 6px;border-radius:7px;background:#193048;color:#8fc7dd;font-size:9px;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.cluster-switch-trigger-v73>b{color:var(--muted);font-size:10px;font-weight:500;transition:transform .16s ease}
+.cluster-switch-trigger-v73:hover strong,.cluster-switch-trigger-v73:focus-visible strong{color:var(--cyan)}
+.cluster-switch-trigger-v73:focus-visible{outline:2px solid color-mix(in srgb,var(--cyan) 70%,transparent);outline-offset:5px;border-radius:4px}
+.cluster-switch-trigger-v73:disabled{cursor:default;opacity:.72}
+.sidebar>#nav{flex:1 1 auto;min-height:0;overflow-x:hidden!important;overflow-y:auto!important}
+
+/* Namespaced resources always expose namespace before search and other filters. */
+#moduleView .namespace-context-selector-v69{order:-100!important;flex:0 1 124px!important;min-width:108px!important;max-width:132px}
+
+/* Helm pages fill the available width without manufacturing empty scroll area. */
+#moduleView:has(#helmContent,#helmRepositoryContent,.helm-store-grid){min-height:0!important}
+#moduleView:has(#helmContent,#helmRepositoryContent,.helm-store-grid)>.module-toolbar{margin-bottom:10px}
+#moduleView .panel:has(#helmContent),#moduleView .panel:has(#helmRepositoryContent){min-height:0;padding:12px;overflow:visible}
+#helmContent.table-wrap,#helmRepositoryContent.table-wrap{margin-top:0;overflow-x:auto;overflow-y:visible;scrollbar-gutter:auto}
+#helmContent>table,#helmRepositoryContent>table,.helm-repository-table table{width:100%!important;min-width:100%!important;table-layout:fixed}
+#helmContent th,#helmContent td,#helmRepositoryContent th,#helmRepositoryContent td{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.helm-store-grid{min-height:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.helm-store-grid:has(.helm-store-empty){display:block}
+.helm-store-empty{min-height:0;padding:34px 16px}
+.helm-page-actions:empty,.helm-store-pager:empty{display:none}
+
+/* An open command menu must sit above following table rows and modal content. */
+.platform-row-menu[open],.platform-function-menu[open],.platform-toolbar-menu[open]{z-index:900!important}
+.platform-row-menu[open]>.platform-row-menu-panel,.platform-function-menu[open]>div,.platform-toolbar-menu[open]>div{z-index:1000!important;isolation:isolate}
+.table-wrap:has(.platform-row-menu[open]),.resource-table-wrap:has(.platform-row-menu[open]){overflow:visible!important}
+
+/* Cluster switching uses an explicit modal instead of a cramped native select. */
+.cluster-switch-modal-v73{z-index:1350;align-items:center;padding:18px}
+.cluster-switch-card-v73{width:min(760px,calc(100vw - 36px));max-height:min(680px,calc(100vh - 36px));padding:0;overflow:hidden}
+.cluster-switch-card-v73>.manage-head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.cluster-switch-card-v73>.manage-head h2{margin:0 0 3px;font-size:17px}.cluster-switch-card-v73>.manage-head p{margin:0;color:var(--muted);font-size:10px}
+.cluster-switch-toolbar-v73{display:flex;gap:9px;padding:13px 20px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.cluster-switch-toolbar-v73>label{display:flex;min-width:0;flex:1;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--input-bg,#07101d);color:var(--muted)}
+.cluster-switch-toolbar-v73 input{width:100%;height:auto;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--text);font-size:11px;outline:0}
+.cluster-switch-refresh-v73{width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:16px!important}
+.cluster-switch-refresh-v73.loading{animation:cluster-refresh-spin-v73 .75s linear infinite}@keyframes cluster-refresh-spin-v73{to{transform:rotate(360deg)}}
+.cluster-switch-list-v73{display:grid;max-height:min(390px,calc(100vh - 245px));gap:8px;padding:14px 20px;overflow:auto}
+.cluster-switch-option-v73{display:grid;min-width:0;grid-template-columns:18px minmax(140px,1.35fr) auto auto minmax(118px,.85fr);align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);cursor:pointer;transition:border-color .14s ease,background .14s ease,transform .14s ease}
+.cluster-switch-option-v73:hover{border-color:color-mix(in srgb,var(--cyan) 45%,var(--line));transform:translateY(-1px)}
+.cluster-switch-option-v73.selected{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,var(--panel))}
+.cluster-switch-option-v73>input{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.cluster-switch-radio-v73{display:grid;width:16px;height:16px;border:1px solid var(--muted);border-radius:50%;place-items:center}
+.cluster-switch-option-v73.selected .cluster-switch-radio-v73{border:5px solid var(--cyan);background:var(--panel)}
+.cluster-switch-identity-v73,.cluster-switch-meta-v73{display:flex;min-width:0;flex-direction:column;gap:3px}
+.cluster-switch-identity-v73 b,.cluster-switch-identity-v73 small,.cluster-switch-meta-v73 b,.cluster-switch-meta-v73 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cluster-switch-identity-v73 b,.cluster-switch-meta-v73 b{font-size:11px}.cluster-switch-identity-v73 small,.cluster-switch-meta-v73 small{color:var(--muted);font-size:9px}
+.cluster-switch-environment-v73{max-width:100px;overflow:hidden;padding:4px 7px;border-radius:7px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.cluster-switch-state-v73{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px;white-space:nowrap}.cluster-switch-state-v73 i{width:7px;height:7px;border-radius:50%;background:var(--green)}.cluster-switch-state-v73.failed i{background:var(--red)}
+.cluster-switch-option-v73.unavailable{opacity:.76}.cluster-switch-empty-v73{min-height:110px;margin:0 20px}
+.cluster-switch-card-v73>.form-footer{margin:0;padding:13px 20px;border-top:1px solid var(--line)}
+
+.light-theme .sidebar>.brand{color:#172235}
+.light-theme .sidebar-cluster-slot-v70 .cluster-context{border-color:#d4dfeb;background:#f7f9fc}
+.light-theme .cluster-switch-trigger-v73{color:#172235}.light-theme .cluster-switch-trigger-v73>em{background:#e4eef7;color:#315878}
+.light-theme .cluster-switch-toolbar-v73>label{background:#fff}.light-theme .cluster-switch-option-v73{background:#fff}.light-theme .cluster-switch-option-v73.selected{background:color-mix(in srgb,var(--cyan) 8%,#fff)}
+
+@media(max-width:900px){
+  main>header{padding-inline:16px}
+  .sidebar>.brand b{max-width:180px}
+}
+@media(max-width:700px){
+  .sidebar-cluster-slot-v70{margin-inline:2px}
+  .cluster-switch-option-v73{grid-template-columns:18px minmax(0,1fr) auto}.cluster-switch-state-v73{display:none}.cluster-switch-meta-v73{grid-column:2/4}.cluster-switch-environment-v73{justify-self:end}
+}

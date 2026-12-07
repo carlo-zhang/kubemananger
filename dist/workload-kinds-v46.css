@@ -1,0 +1,34 @@
+.batch-workload-table .resource-name{min-width:190px}
+.batch-workload-table .resource-name .controller-warning{display:inline-flex;width:max-content;max-width:240px;margin-top:7px;padding:4px 7px;border:1px solid #d69c3b55;border-radius:6px;background:#d69c3b12;color:#eebd67;font:11px/1.2 inherit}
+.batch-state{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:5px 9px;border:1px solid #344963;border-radius:999px;background:#101b2b;color:#a9bbcf;font-size:12px}
+.batch-state i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.batch-state.success{border-color:#2c9d7355;background:#2c9d7312;color:#56d9a4}
+.batch-state.active{border-color:#369acb55;background:#369acb12;color:#70cef3}
+.batch-state.pending{border-color:#a17b3655;background:#a17b3612;color:#e7bc68}
+.batch-state.stopped{border-color:#65758b55;background:#65758b12;color:#a8b5c7}
+.batch-state.danger{border-color:#cf5d7255;background:#cf5d7212;color:#ff8b9e}
+.batch-progress{display:block;color:#dce9f6;font-size:13px}.batch-progress code{color:#92dceb;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.batch-secondary{display:block;margin-top:5px;color:#71859e;font-size:11px;white-space:nowrap}
+.batch-image{display:block;max-width:260px;overflow:hidden;color:#a8bbd1;text-overflow:ellipsis;white-space:nowrap}
+.batch-ops{flex-wrap:wrap;min-width:265px}.batch-ops button{font-size:12px}
+.batch-detail-card{width:min(1120px,calc(100vw - 32px))}
+.batch-detail-card .detail-grid{align-items:start}.batch-detail-card .section-box{min-width:0}
+.batch-detail-card .compact-table{min-width:680px}.batch-detail-card .empty-state{padding:38px 20px}
+.controller-owner-note{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;padding:13px 15px;border:1px solid #d89b3d55;border-radius:9px;background:#d89b3d0d;color:#e8bb70}
+.controller-owner-note b{white-space:nowrap}.controller-owner-note span{color:#a99676;font-size:12px;line-height:1.5}
+.pod-name-link{border:0;background:transparent;color:#bceeff;font-weight:700;text-align:left;cursor:pointer}.pod-name-link:hover{text-decoration:underline;color:#5fe9f3}
+.pod-phase{display:inline-flex;padding:4px 8px;border:1px solid #52657a;border-radius:999px;color:#9fb0c4;font-size:12px}
+.pod-phase.running,.pod-phase.succeeded{border-color:#339c7355;color:#5bd8a6}.pod-phase.failed{border-color:#cf5b7155;color:#ff8799}.pod-phase.pending{border-color:#9c783b55;color:#e1b565}
+.special-yaml-card{width:min(980px,calc(100vw - 32px))}.special-yaml-card .yaml-mode{min-height:min(570px,58vh)}
+.manage-head .task-yaml-switch{height:34px;margin-left:auto;margin-right:8px!important;padding:0 12px;border:1px solid #2c4964;border-radius:7px;background:#132235;color:#a9c8df;font-size:12px!important}
+.manage-head .task-yaml-switch:hover{border-color:#43cbdc;color:#c7fbff}
+.replicaset-create-card{display:flex;flex-direction:column;width:min(980px,calc(100vw - 32px));max-height:calc(100dvh - 28px);overflow:hidden!important}
+.replicaset-create-card>.manage-head,.replicaset-create-card>.create-modes,.replicaset-create-card>.form-footer,.replicaset-create-card>.form-error{flex:0 0 auto}
+.replicaset-form-scroll{min-height:0;overflow:auto;padding-right:5px;overscroll-behavior:contain}
+.replicaset-form-scroll .mini-area{min-height:84px;resize:vertical}
+.replicaset-create-card .form-footer{border-top:1px solid #26384e;padding-top:14px}
+.light-theme .batch-state{background:#f5f8fb}.light-theme .batch-progress{color:#26394e}.light-theme .batch-image{color:#425a72}
+.light-theme .batch-workload-table .resource-name .controller-warning,.light-theme .controller-owner-note{background:#fff7e7;color:#8a5f17;border-color:#eacb91}
+.light-theme .controller-owner-note span{color:#725d39}.light-theme .pod-name-link{color:#126f87}.light-theme .replicaset-create-card .form-footer{border-color:#d6e0ea}
+@media(max-width:900px){.batch-ops{min-width:220px}.batch-image{max-width:190px}.batch-detail-card .detail-grid{grid-template-columns:1fr}.controller-owner-note{flex-direction:column;gap:5px}}
+@media(max-width:620px){.batch-detail-card,.special-yaml-card,.replicaset-create-card{width:calc(100vw - 12px);max-width:none}.batch-detail-card .detail-metrics{grid-template-columns:1fr 1fr}.replicaset-create-card{max-height:calc(100dvh - 8px)}.controller-owner-note b{white-space:normal}}

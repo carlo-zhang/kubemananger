@@ -1,0 +1,267 @@
+/*
+ * Unified list/table sizing.
+ *
+ * A table must never determine the width of the application shell. On roomy
+ * viewports columns share the available panel width; only when the panel is
+ * genuinely too narrow does its own scroll surface become active.
+ */
+main,
+.content,
+.module-view,
+.module-shell,
+#moduleView,
+[data-admin-pane],
+.panel,
+.cluster-panel,
+.section-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-wrap,
+.resource-table-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #35516b transparent;
+  scrollbar-gutter: stable;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+}
+
+.table-wrap::-webkit-scrollbar,
+.resource-table-wrap::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-wrap::-webkit-scrollbar-thumb,
+.resource-table-wrap::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #35516b;
+  background-clip: padding-box;
+}
+
+/* Override the historical 760/900/920px global minimum on normal screens. */
+.table-wrap > table,
+.resource-table-wrap > table {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none;
+  table-layout: fixed;
+}
+
+.table-wrap > table th,
+.table-wrap > table td,
+.resource-table-wrap > table th,
+.resource-table-wrap > table td {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-wrap > table th,
+.resource-table-wrap > table th {
+  position: relative;
+}
+
+.column-resize-handle {
+  position: absolute;
+  z-index: 2;
+  top: 18%;
+  right: -4px;
+  width: 9px;
+  height: 64%;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.column-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background .12s, box-shadow .12s;
+}
+
+.table-wrap > table th:hover > .column-resize-handle::after,
+.resource-table-wrap > table th:hover > .column-resize-handle::after,
+.column-resize-handle.is-resizing::after {
+  background: var(--cyan);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+body.is-resizing-column,
+body.is-resizing-column * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.table-wrap > table td > b,
+.table-wrap > table td > small,
+.table-wrap > table td > code,
+.table-wrap > table td > span:not(.badge):not(.state),
+.resource-table-wrap > table td > b,
+.resource-table-wrap > table td > small,
+.resource-table-wrap > table td > code,
+.resource-table-wrap > table td > span:not(.badge):not(.state) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Buttons stay usable without making the complete table wider. */
+.table-wrap .row-actions,
+.resource-table-wrap .row-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.table-wrap td:has(> .row-actions),
+.resource-table-wrap td:has(> .row-actions) {
+  overflow: visible;
+  white-space: normal;
+}
+
+.table-wrap .row-actions button,
+.resource-table-wrap .row-actions button {
+  flex: 0 0 auto;
+}
+
+/* Audit has more columns than the regular resource lists. Keep intentional
+ * proportions instead of allowing IDs and request paths to expand the page. */
+.audit-table th:nth-child(1),
+.audit-table td:nth-child(1) { width: 11%; }
+.audit-table th:nth-child(2),
+.audit-table td:nth-child(2) { width: 12%; }
+.audit-table th:nth-child(3),
+.audit-table td:nth-child(3) { width: 15%; }
+.audit-table th:nth-child(4),
+.audit-table td:nth-child(4) { width: 21%; }
+.audit-table th:nth-child(5),
+.audit-table td:nth-child(5) { width: 13%; }
+.audit-table th:nth-child(6),
+.audit-table td:nth-child(6) { width: 8%; }
+.audit-table th:nth-child(7),
+.audit-table td:nth-child(7) { width: 7%; }
+.audit-table th:nth-child(8),
+.audit-table td:nth-child(8) { width: 13%; }
+
+.audit-table td:nth-child(4) b,
+.audit-table td:nth-child(4) small {
+  max-width: 100%;
+}
+
+.audit-filterbar {
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+}
+
+.audit-filterbar .resource-search {
+  grid-column: auto;
+}
+
+.audit-filterbar > button {
+  width: auto;
+  min-width: 92px;
+}
+
+/* Compact tables inside details should also stay inside their card. */
+.metrics-live,
+.helm-release-pane,
+.detail-pane,
+.managed-pods {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.metrics-table {
+  width: 100%;
+  min-width: 520px;
+  table-layout: fixed;
+}
+
+/* Activate local scrolling only after a table can no longer remain legible.
+ * Container queries follow the real panel width (including sidebar and zoom),
+ * rather than assuming a particular browser viewport. */
+@container (max-width: 920px) {
+  .table-wrap > .audit-table {
+    width: 940px !important;
+    min-width: 940px !important;
+  }
+
+  .table-wrap > .platform-cluster-table,
+  .table-wrap > .platform-user-table,
+  .table-wrap > .node-management-table,
+  .table-wrap > .rbac-table {
+    width: 840px !important;
+    min-width: 840px !important;
+  }
+}
+
+@container (max-width: 720px) {
+  .table-wrap > table,
+  .resource-table-wrap > table {
+    width: 720px !important;
+    min-width: 720px !important;
+  }
+
+  .table-wrap > .compact-table,
+  .table-wrap > .helm-history-table {
+    width: 620px !important;
+    min-width: 620px !important;
+  }
+}
+
+/* Container-query fallback for older embedded browsers. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 900px) {
+    .table-wrap > table,
+    .resource-table-wrap > table {
+      width: 760px !important;
+      min-width: 760px !important;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .audit-filterbar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .audit-filterbar > * {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .audit-filterbar > button {
+    min-width: 0;
+  }
+}
+
+.light-theme .table-wrap,
+.light-theme .resource-table-wrap {
+  scrollbar-color: #aebfd0 transparent;
+}
+
+.light-theme .table-wrap::-webkit-scrollbar-thumb,
+.light-theme .resource-table-wrap::-webkit-scrollbar-thumb {
+  background: #aebfd0;
+  background-clip: padding-box;
+}

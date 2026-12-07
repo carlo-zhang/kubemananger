@@ -1,0 +1,13 @@
+kubemanager {{ .Chart.AppVersion }} is installed in {{ .Release.Namespace }}.
+
+Service: {{ include "kubemanager.fullname" . }}:{{ .Values.service.port }}
+Admin Secret: {{ include "kubemanager.authSecretName" . }}
+{{- if .Values.database.enabled }}
+Database: built-in {{ .Values.database.type }} ({{ include "kubemanager.databaseName" . }})
+{{- else }}
+Database: embedded SQLite, hostPath {{ .Values.storage.hostPath.path }}
+Node selector: {{ .Values.storage.hostPath.nodeSelector | toJson }}
+{{- end }}
+
+Access locally with:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "kubemanager.fullname" . }} 8080:{{ .Values.service.port }}

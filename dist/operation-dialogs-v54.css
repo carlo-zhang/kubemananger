@@ -1,0 +1,26 @@
+.operation-confirm-card{width:min(520px,calc(100vw - 28px))}
+.operation-confirm-summary{display:grid;gap:8px;margin:4px 0 18px;padding:14px 16px;border:1px solid #29445e;border-radius:10px;background:#0b1827}
+.operation-confirm-summary b{color:#d8ecf8;font-size:14px}
+.operation-confirm-summary span{color:#8fa7ba;font-size:12px;line-height:1.6}
+.operation-confirm-summary.warning{border-color:#684d2e;background:#201810}
+.operation-confirm-summary.warning b{color:#ffd08a}
+.operation-confirm-summary.warning span{color:#c7aa82}
+.operation-number-field{display:grid;gap:8px;margin:4px 0 18px;color:#91a7ba;font-size:12px}
+.operation-number-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;overflow:hidden;border:1px solid #31506b;border-radius:9px;background:#07111d}
+.operation-number-stepper button{border:0;background:#11253a;color:#7edce7;font-size:19px;cursor:pointer}
+.operation-number-stepper button:hover,.operation-number-stepper button:focus-visible{outline:0;background:#193752;color:#e5fbff}
+.operation-number-stepper input{width:100%;min-width:0;height:44px;border:0;border-right:1px solid #31506b;border-left:1px solid #31506b;border-radius:0;background:#07111d;color:#e3edf6;text-align:center;font:600 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
+.operation-number-stepper input:focus{outline:2px solid #38d5df;outline-offset:-2px}
+.operation-dialog-error{min-height:18px;margin-top:-9px;color:#ff93a6;font-size:11px}
+.operation-dialog-error:empty{display:none}
+.manage-modal.operation-context-child{z-index:calc(300 + var(--operation-modal-depth,1))}
+.light-theme .operation-confirm-summary{border-color:#c9d8e5;background:#f5f9fc}
+.light-theme .operation-confirm-summary b{color:#243b52}
+.light-theme .operation-confirm-summary span{color:#5d7287}
+.light-theme .operation-confirm-summary.warning{border-color:#e3c794;background:#fff8e9}
+.light-theme .operation-confirm-summary.warning b{color:#8b5a12}
+.light-theme .operation-confirm-summary.warning span{color:#7d6847}
+.light-theme .operation-number-stepper{border-color:#bfd0df;background:#fff}
+.light-theme .operation-number-stepper button{background:#eaf3f8;color:#15727c}
+.light-theme .operation-number-stepper input{border-color:#bfd0df;background:#fff;color:#22374d}
+@media (max-width:620px){.operation-confirm-card{width:calc(100vw - 18px)}.operation-confirm-card .form-footer{display:grid;grid-template-columns:1fr 1fr}.operation-confirm-card .form-footer button{width:100%}}

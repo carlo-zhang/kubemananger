@@ -1,0 +1,22 @@
+/* Brand identity and project navigation belong together at the top. */
+.sidebar > .brand {
+  flex: 0 0 auto;
+}
+
+.sidebar > .sidebar-project,.sidebar > nav > .sidebar-project{display:none!important}
+
+.sidebar > nav {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sidebar > nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar > nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 48%, transparent);
+}

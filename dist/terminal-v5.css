@@ -1,0 +1,16 @@
+.terminal-caret {
+  border-color: #43e8ff;
+  background: #43e8ff;
+  box-shadow: 0 0 6px #43e8ff;
+  animation: terminal-caret-visible 1s steps(1) infinite;
+}
+.terminal-screen-v4:not(:focus) .terminal-caret {
+  animation: none;
+  background: transparent;
+  border-color: #43e8ff;
+  opacity: .85;
+}
+@keyframes terminal-caret-visible {
+  50% { background: transparent; border-color: #43e8ff; box-shadow: 0 0 4px #43e8ff; }
+}
+.helm-current-chart { color: #8296ad; font-size: 12px; line-height: 1.6; }

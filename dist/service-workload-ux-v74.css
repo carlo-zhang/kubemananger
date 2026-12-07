@@ -1,0 +1,57 @@
+/* Final service/workload interaction layer. */
+#overviewView #addCluster{display:none!important}
+
+.workload-filterbar-v65{grid-template-columns:minmax(108px,132px) minmax(260px,1fr) auto auto auto!important}
+.workload-filterbar-v65>.workload-namespace-filter{width:100%;min-width:0!important;max-width:132px}
+.workload-filterbar-v65>.workload-namespace-filter select{width:100%;min-width:0}
+.workload-filterbar-v65{position:relative;z-index:40;overflow:visible}
+.workload-toolbar-actions-v77{position:relative;z-index:80;display:flex;grid-column:5!important;align-items:flex-end;align-self:end;justify-self:end;gap:6px;min-width:0;height:34px;overflow:visible}
+.workload-toolbar-actions-v77>.workload-batch-inline-v74{display:block!important;flex:0 0 auto;width:auto!important;min-width:0;align-self:end;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.workload-batch-inline-v74>div:first-child{display:none!important}
+.workload-batch-inline-v74>.workload-batch-actions{display:flex;width:auto!important;flex-wrap:nowrap;overflow:visible}
+.workload-toolbar-actions-v77 .workload-batch-trigger{width:68px;min-width:68px;max-width:90px;height:34px!important}
+.workload-toolbar-actions-v77>.workload-column-settings{flex:0 0 34px;width:34px;margin:0}
+.workload-toolbar-actions-v77>.workload-column-settings>summary{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:8px;background:var(--field-bg,#08111e)}
+.workload-toolbar-actions-v77>.workload-column-settings>summary>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.workload-toolbar-actions-v77 .workload-column-popover{z-index:70;top:calc(100% + 7px)}
+.workload-list-panel{position:relative}
+
+.workload-tooltip-target-v77{cursor:default}
+.workload-truncated-v77[tabindex="0"]:focus-visible{outline:1px solid var(--cyan);outline-offset:2px;border-radius:3px}
+.workload-detail-tooltip-v77{position:fixed;z-index:2400;width:max-content;max-width:min(420px,calc(100vw - 16px));padding:9px 11px;border:1px solid #31506b;border-radius:9px;background:#07121e;color:#d9e8f4;box-shadow:0 14px 38px #000b;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;pointer-events:none}
+.workload-detail-tooltip-v77[hidden]{display:none!important}
+.light-theme .workload-detail-tooltip-v77{border-color:#b9cddd;background:#fff;color:#24374d;box-shadow:0 14px 38px #526b8740}
+
+.workload-services-pane-v74{min-height:190px}
+.service-related-head-v74{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.service-related-head-v74>div{display:grid;gap:3px}
+.service-related-head-v74 h4{margin:0;color:var(--text);font-size:13px}
+.service-related-head-v74 span{color:var(--muted);font-size:10px}
+.service-related-head-v74>b{display:grid;min-width:42px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;place-items:center;color:var(--cyan);font-size:11px}
+.service-selector-v74{max-width:260px;overflow:hidden;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;line-height:1.55;text-overflow:ellipsis}
+.service-related-menu-v74>summary{min-width:62px}
+.module-toolbar #createBtn.node-cluster-console-v76{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:132px;height:38px;padding:0 14px;white-space:nowrap}
+.module-toolbar #createBtn.node-cluster-console-v76 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.module-toolbar #createBtn.node-cluster-console-v76:disabled{cursor:wait;opacity:.58}
+
+@media(max-width:1100px){
+  .workload-filterbar-v65{grid-template-columns:minmax(106px,128px) minmax(210px,1fr) auto auto auto!important}
+  .workload-toolbar-actions-v77{grid-column:5!important;justify-content:flex-end}
+}
+@media(max-width:760px){
+  .workload-filterbar-v65{grid-template-columns:minmax(104px,124px) minmax(170px,1fr) auto auto auto!important}
+  .workload-filterbar-v65 .workload-combined-search{grid-column:auto!important}
+  .workload-toolbar-actions-v77{grid-column:5!important;width:auto;justify-content:flex-end}
+  .workload-services-pane-v74 .table-wrap{overflow-x:auto}
+  .workload-services-pane-v74 table{min-width:820px}
+}
+@media(max-width:520px){
+  .workload-filterbar-v65{grid-template-columns:minmax(100px,120px) 34px 34px minmax(96px,108px)!important;gap:6px!important}
+  .workload-filterbar-v65>.workload-namespace-filter{grid-column:1!important;grid-row:1!important;width:100%!important}
+  .workload-filterbar-v65>.workload-combined-search{grid-column:2/5!important;grid-row:1!important;width:100%!important}
+  .workload-filterbar-v65>.clear-filters{grid-column:1!important;grid-row:2!important;justify-self:start}
+  .workload-filterbar-v65>.filter-refresh-v72{grid-column:2!important;grid-row:2!important}
+  .workload-toolbar-actions-v77{grid-column:3/5!important;grid-row:2!important;width:auto!important;justify-self:end}
+  .module-toolbar #createBtn.node-cluster-console-v76{min-width:38px;width:38px;padding:0}
+  .module-toolbar #createBtn.node-cluster-console-v76 span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}

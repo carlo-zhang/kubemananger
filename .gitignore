@@ -1,0 +1,25 @@
+.DS_Store
+.openai/
+__pycache__/
+*.pyc
+
+# Local build outputs and architecture-specific downloads.
+/kubemanager-server
+/kubectl-linux-arm64
+/helm-linux-arm64
+/helm-linux-arm64.tar.gz
+/linux-arm64/
+/ca-certificates.crt
+/dist/chart-syner-*/
+/dist/chart-syner-*.tar.gz
+*.tgz
+
+# Local credentials and persistent data.
+/k8s/kubemanager-auth.local.yaml
+values.private.yaml
+*.secrets.yaml
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log

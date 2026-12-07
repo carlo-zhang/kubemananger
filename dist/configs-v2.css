@@ -1,0 +1,46 @@
+.nav-group{width:100%}.nav-group>.nav-sub{display:none;margin:2px 0 7px 25px;padding-left:10px;border-left:1px solid #263a52}.nav-group.open>.nav-sub{display:grid}.nav-sub button{min-height:32px!important;padding:7px 10px!important;font-size:12px!important;color:#738aa3!important}.nav-sub button.active{color:#c9f7ff!important;background:#112b40!important}.nav-chevron{margin-left:auto;font-style:normal;transition:transform .18s}.nav-group.open .nav-chevron{transform:rotate(180deg)}.config-commandbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.config-tabs{display:flex;gap:4px;padding:4px;border:1px solid #22334b;border-radius:10px;background:#09121f}.config-tabs button{border:0;border-radius:7px;background:transparent;color:#8195ad;padding:9px 16px;cursor:pointer}.config-tabs button.on{background:#173653;color:#e7f8ff}.config-create-card{width:min(920px,95vw)}.kv-list{display:grid;gap:8px}.kv-row{display:grid;grid-template-columns:1fr 1.5fr 38px;gap:8px}.kv-row input,.kv-row textarea{width:100%;min-height:40px;border:1px solid #2a3c55;border-radius:7px;background:#08121f;color:#dce9f5;padding:9px}.kv-row textarea{resize:vertical}.kv-row button{border:1px solid #69364a;border-radius:7px;background:#2a141e;color:#ff91a6;cursor:pointer}.secret-note{padding:11px 13px;border:1px solid #574928;border-radius:8px;background:#211c0e;color:#d7c18a;font-size:13px}@media(max-width:700px){.config-commandbar{align-items:stretch;flex-direction:column}.kv-row{grid-template-columns:1fr}.kv-row button{height:36px}}
+.ssh-screen{height:520px;padding:14px;border:1px solid #25364b;border-radius:9px 9px 0 0;background:#03080d;color:#bdebc7;font:14px/1.55 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;overflow:auto}.ssh-commandline{display:flex;align-items:center;border:1px solid #25364b;border-top:0;border-radius:0 0 9px 9px;background:#071019}.ssh-commandline span{padding-left:12px;color:#45e19b}.ssh-commandline input{flex:1;height:44px;border:0!important;outline:0;background:transparent!important;color:#d8fbe3!important;font:14px ui-monospace,SFMono-Regular,monospace}.terminal-status{margin-left:auto;color:#7590aa;font-size:12px}
+.terminal-v3{width:min(1180px,97vw)}.direct-terminal{height:min(620px,65vh);border-radius:9px;outline:0;cursor:text}.direct-terminal:focus{border-color:#32d9e7;box-shadow:0 0 0 2px #2dd4df22}.terminal-filebar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px}.terminal-filebar input{height:38px;border:1px solid #2a3c55;border-radius:8px;background:#09121f;color:#d5e4f4;padding:0 11px}.terminal-tip{padding-top:8px;color:#657b93;font-size:12px}
+.controlled-terminal{height:min(620px,65vh);border-radius:9px;outline:0;cursor:text}.controlled-terminal:focus{border-color:#32d9e7;box-shadow:0 0 0 2px #2dd4df22}.controlled-terminal pre{margin:0;color:#bdebc7;font:inherit;white-space:pre-wrap}.terminal-current{display:flex;min-height:22px;color:#bdebc7}.terminal-current>span:first-child{margin-right:8px;color:#43e4a0}.terminal-current i{width:8px;height:18px;margin-left:2px;background:#bdebc7;animation:terminal-blink 1s steps(1) infinite}.controlled-terminal:not(:focus) .terminal-current i{opacity:.25}@keyframes terminal-blink{50%{opacity:0}}
+
+/* ConfigMap and Secret creation/editing share the same row and value editor. */
+.config-create-card.config-manage-card{width:min(920px,calc(100vw - 24px))}
+.config-create-card .section-box,.config-manage-card .section-box{margin-top:14px}
+.config-create-card .config-edit-row,.config-manage-card .config-edit-row{grid-template-columns:minmax(140px,.7fr) minmax(220px,1.5fr) 38px;align-items:stretch}
+.config-value-field{position:relative;min-width:0}
+.config-value-field>textarea{box-sizing:border-box;width:100%;height:100%;min-height:72px;padding-right:44px;resize:vertical}
+.config-expand-value{position:absolute;top:6px;right:6px;display:grid;width:29px;height:29px;padding:0;border:1px solid var(--line,#2a3c55);border-radius:7px;background:var(--panel,#101a29);color:var(--muted,#90a4bc);place-items:center;cursor:pointer;font-size:18px;line-height:1}
+.config-expand-value:hover,.config-expand-value:focus-visible{border-color:var(--cyan,#36dce7);color:var(--cyan,#36dce7);outline:0}
+.config-remove-value{border:1px solid #69364a;border-radius:7px;background:#2a141e;color:#ff91a6;cursor:pointer}
+.manage-modal.config-value-overlay{z-index:3100}
+.config-value-card{box-sizing:border-box;display:flex;flex-direction:column;width:min(1120px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow:hidden!important}
+.config-value-card>.manage-head{flex:0 0 auto}
+.config-value-editor{box-sizing:border-box;flex:1 1 auto;width:100%;min-height:180px;padding:14px;margin:8px 0 12px;resize:none;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;tab-size:2}
+.config-value-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+.config-value-footer>span{color:var(--muted,#90a4bc);font-size:12px}
+.config-value-footer>div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.config-create-card .config-edit-row,.config-manage-card .config-edit-row{grid-template-columns:minmax(0,1fr) 38px}.config-edit-row>input{grid-column:1/-1}.config-value-field{grid-column:1}.config-edit-row>.config-remove-value,.config-edit-row>button[data-remove-config]{grid-column:2}.config-value-card{height:calc(100dvh - 24px)}}
+
+.config-meta-table{display:grid;gap:7px;min-width:0}
+.config-meta-head,.config-meta-row{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(220px,1.5fr) 38px;gap:8px;align-items:stretch}
+.config-meta-head{padding:0 3px;color:var(--muted,#90a4bc);font-size:11px}
+.config-meta-row{min-width:0}
+.config-meta-row>.config-meta-key,.config-meta-row .config-meta-value{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line,#2a3c55);border-radius:7px;background:var(--field-bg,#08121f);color:var(--text,#dce9f5);font-size:12px}
+.config-meta-row>.config-meta-key{height:42px;padding:0 10px}
+.config-meta-row .config-value-field>textarea.config-meta-value{height:42px;min-height:42px;max-height:100px;padding:10px 43px 8px 10px;resize:vertical;line-height:1.4}
+.config-meta-row .config-remove-value{height:42px}
+.config-meta-row input:focus,.config-meta-row textarea:focus{outline:0;border-color:var(--cyan,#36dce7)}
+.light-theme .config-meta-row>.config-meta-key,.light-theme .config-meta-row .config-meta-value{border-color:#cbd8e5;background:#fff;color:#24374d}
+@media(max-width:700px){.config-meta-head{display:none}.config-meta-row{grid-template-columns:minmax(0,1fr) 38px}.config-meta-row>.config-meta-key{grid-column:1/-1}.config-meta-row .config-value-field{grid-column:1}.config-meta-row .config-remove-value{grid-column:2}}
+
+/* Data rows use the same compact, readable fields as labels and annotations. */
+.config-manage-card .config-data-head{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(220px,1.5fr) 38px;gap:8px;padding:0 2px;color:var(--muted,#90a4bc);font-size:11px}
+.config-manage-card .config-edit-row{min-width:0;align-items:start}
+.config-manage-card .config-edit-row>input,.config-manage-card .config-edit-row>textarea,.config-manage-card .config-edit-row .config-value-field>textarea{box-sizing:border-box;display:block;width:100%;min-width:0;height:42px;min-height:42px;margin:0;padding:10px 12px;border:1px solid #2a3c55;border-radius:7px;background:#08121f;color:#dce9f5;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;outline:0}
+.config-manage-card .config-edit-row .config-value-field>textarea{max-height:180px;padding-right:43px;resize:vertical}
+.config-manage-card .config-edit-row>textarea{max-height:180px;resize:vertical}
+.config-manage-card .config-edit-row :is(input,textarea):focus-visible{border-color:var(--cyan,#36dce7);box-shadow:0 0 0 2px color-mix(in srgb,var(--cyan,#36dce7) 18%,transparent)}
+.config-manage-card .config-edit-row .config-remove-value,.config-manage-card .config-edit-row>button[data-remove-config]{width:38px;height:42px;min-height:42px;padding:0}
+.light-theme .config-manage-card .config-edit-row :is(input,textarea){border-color:#cbd8e5;background:#f8fafc;color:#24374d}
+.light-theme .config-manage-card .config-edit-row .config-remove-value,.light-theme .config-manage-card .config-edit-row>button[data-remove-config]{border-color:#e7bdc8;background:#fff1f4;color:#a2334f}
+@media(max-width:700px){.config-manage-card .config-data-head{display:none}}
