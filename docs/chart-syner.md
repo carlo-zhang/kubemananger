@@ -1,13 +1,18 @@
-# chart-syner offline bundle
+# chart-syner offline bundles
 
-`chart-syner-v0.0.1.tar.gz` contains the kubemanager Helm chart and the images
-needed by either built-in database choice. It includes separate `linux/amd64`
-and `linux/arm64` archives for kubemanager, PostgreSQL and MySQL. Import the
-matching architecture on **every node** where an application or database Pod
-may run. The two database images are bundled even though one install uses only
-one of them.
+Two self-contained offline bundles are published for each release:
 
-## Create the bundle
+- `chart-syner-v0.0.1-amd64.tar.gz` for `linux/amd64` nodes
+- `chart-syner-v0.0.1-arm64.tar.gz` for `linux/arm64` nodes
+
+Each bundle contains the kubemanager Helm chart and the images needed by
+either built-in database choice for **one** architecture: kubemanager,
+PostgreSQL and MySQL. Import the bundle matching each node where an
+application or database Pod may run. In a mixed-architecture cluster, import
+both bundles on their respective nodes. The two database images are bundled
+even though one install uses only one of them.
+
+## Create the bundles
 
 Run after publishing the multi-platform kubemanager image:
 
@@ -15,58 +20,58 @@ Run after publishing the multi-platform kubemanager image:
 scripts/build-chart-syner.sh \
   --version 0.0.1 \
   --chart-dir charts/kubemanager \
-  --output-dir dist/chart-syner-v0.0.1 \
+  --output-dir dist \
   --app-image ghcr.io/carlo-zhang/kubemananger:0.0.1 \
   --postgres-image postgres:16-alpine \
   --mysql-image mysql:8.4
 ```
 
-The script needs Python 3, Helm 3, Docker and a Docker daemon supporting
-`docker image save --platform` (API 1.48 or newer). It pulls each image for
-both architectures, packages the chart, writes `MANIFEST.json` and
-`SHA256SUMS`, and creates `dist/chart-syner-v0.0.1.tar.gz`. It refuses to
-overwrite an existing output so an earlier bundle is not silently replaced.
+This produces `dist/chart-syner-v0.0.1-amd64.tar.gz` and
+`dist/chart-syner-v0.0.1-arm64.tar.gz`. To build only one architecture, pass
+`--architecture amd64` or `--architecture arm64`.
 
-The bundle has this layout:
+The script needs Python 3, Helm 3, Docker and a Docker daemon supporting
+`docker image save --platform` (API 1.48 or newer). For each architecture it
+pulls the images, packages the chart, writes `MANIFEST.json` and
+`SHA256SUMS`, and creates the bundle archive. It refuses to overwrite an
+existing output so an earlier bundle is not silently replaced.
+
+Each bundle has this layout (`<arch>` is `amd64` or `arm64`):
 
 ```text
-chart-syner-v0.0.1/
+chart-syner-v0.0.1-<arch>/
   charts/kubemanager-0.0.1.tgz
-  images/linux-amd64/{kubemanager,postgres,mysql}.tar.gz
-  images/linux-arm64/{kubemanager,postgres,mysql}.tar.gz
+  images/{kubemanager,postgres,mysql}.tar.gz
   MANIFEST.json
   SHA256SUMS
   README.md
 ```
 
+`MANIFEST.json` records the bundle's `architecture`, `platform`, chart checksum
+and the checksum of every image archive.
+
 ## Verify and import
 
-Unpack and verify on the receiving machine:
+Unpack and verify the bundle for your node's architecture on the receiving
+machine:
 
 ```sh
-tar -xzf chart-syner-v0.0.1.tar.gz
-cd chart-syner-v0.0.1
+tar -xzf chart-syner-v0.0.1-amd64.tar.gz   # or -arm64.tar.gz
+cd chart-syner-v0.0.1-amd64                 # or -arm64
 sha256sum -c SHA256SUMS
 ```
 
-On an `amd64` node using Docker, import `images/linux-amd64`; use
-`images/linux-arm64` on an ARM node:
+On a node using Docker, load all bundled images:
 
 ```sh
-arch=$(uname -m)
-case "$arch" in
-  x86_64) arch=amd64 ;;
-  aarch64|arm64) arch=arm64 ;;
-  *) echo "unsupported architecture: $arch" >&2; exit 1 ;;
-esac
-for image in "images/linux-${arch}"/*.tar.gz; do docker load -i "$image"; done
+for image in images/*.tar.gz; do docker load -i "$image"; done
 ```
 
 For a Kubernetes node whose runtime is containerd, import into its `k8s.io`
 namespace instead:
 
 ```sh
-for image in "images/linux-${arch}"/*.tar.gz; do
+for image in images/*.tar.gz; do
   gzip -dc "$image" | sudo ctr -n k8s.io images import -
 done
 ```
@@ -79,7 +84,7 @@ pull policy in an isolated cluster.
 
 First create a values file with strong bootstrap and database credentials, or
 reference Kubernetes Secrets as described in the chart's README. Install the
-packaged chart using the included image tags:
+packaged chart from the bundle using the included image tags:
 
 ```sh
 helm upgrade --install kubemanager charts/kubemanager-0.0.1.tgz \

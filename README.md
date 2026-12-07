@@ -122,9 +122,16 @@ kubectl label node <节点名> kubemanager.io/storage=enabled
 
 ## 离线包与发布
 
-`chart-syner-v0.0.1.tar.gz` 包含 Chart 以及应用、PostgreSQL、MySQL 的 AMD64 / ARM64 镜像归档，适用于离线环境。制作与导入方法见 [离线包文档](docs/chart-syner.md)。
+离线包按架构分成两个独立文件，每个都包含 Chart 以及该架构下应用、PostgreSQL、MySQL 的镜像归档：
 
-推送 `v0.0.1` 标签时，GitHub Actions 会校验源码与 Chart、构建双架构镜像，并生成 Chart、离线包和 GitHub Release。
+| 包 | 适用节点 |
+| --- | --- |
+| `chart-syner-v0.0.1-amd64.tar.gz` | `linux/amd64`（x86_64） |
+| `chart-syner-v0.0.1-arm64.tar.gz` | `linux/arm64`（aarch64） |
+
+只需在目标节点导入对应架构的包；混合架构集群则按节点架构分别导入。制作与导入方法见 [离线包文档](docs/chart-syner.md)。
+
+推送 `v0.0.1` 标签时，GitHub Actions 会校验源码与 Chart、构建双架构镜像，并生成 Chart、两个离线包和 GitHub Release。
 
 ## 本地开发
 
