@@ -162,7 +162,7 @@ def build_bundle(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="0.0.1", help="chart and package version without v")
+    parser.add_argument("--version", default="0.0.2", help="chart and package version without v")
     parser.add_argument("--chart-dir", default="charts/kubemanager")
     parser.add_argument("--output-dir", default="dist", help="parent directory for the bundles")
     parser.add_argument("--app-image", help="default: ghcr.io/carlo-zhang/kubemananger:<version>")
