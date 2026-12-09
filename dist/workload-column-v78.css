@@ -49,3 +49,456 @@
   border-color: #a9bdd0;
   box-shadow: 0 14px 38px #405b7640;
 }
+
+/* Light theme: node action confirmations (Drain / cordon / uncordon).
+   wizard-v3.css hardcodes a near-black panel (#1b1018). Keep a calm,
+   neutral surface with strong text contrast so every dialog is readable. */
+.light-theme .manage-modal .danger-confirm,
+.light-theme .manage-modal .confirm-box,
+.light-theme .danger-confirm,
+.light-theme .confirm-box {
+  background: #f7f9fc;
+  border: 1px solid #d8e2ed;
+  color: #213248;
+  box-shadow: none;
+}
+.light-theme .danger-confirm > b {
+  color: #a12e48;
+  font-weight: 600;
+}
+.light-theme .confirm-box > b {
+  color: #1d2f44;
+  font-weight: 600;
+}
+.light-theme .danger-confirm p,
+.light-theme .confirm-box p {
+  color: #42566e;
+  line-height: 1.6;
+}
+.light-theme .danger-confirm .inline-check {
+  color: #344b63;
+}
+
+/* Light theme: node list table (CPU / memory / disk meters, versions, badges).
+   node-storage-v65.css and node-management-v51.css hardcode dark-theme meter
+   tracks and use var(--muted) at 8-9px for the captions, which nearly
+   disappear on a white background. */
+.light-theme .node-table-v65 td small {
+  color: #465c73;
+  font-size: 10px;
+}
+.light-theme .resource-table td b,
+.light-theme .node-table-v65 td b {
+  color: #172235;
+}
+.light-theme .node-resource-cell > b {
+  color: #172235;
+  font-weight: 600;
+}
+.light-theme .node-resource-cell > span {
+  color: #465c73;
+  font-size: 10px;
+  line-height: 10px;
+}
+.light-theme .node-resource-cell > span > i {
+  background: #dbe4ee;
+}
+.light-theme .node-resource-cell > span > i.usage:after {
+  background: #0e8f9b;
+}
+.light-theme .node-resource-cell > span > i.request:after {
+  background: #4a6fc4;
+}
+.light-theme .node-resource-cell.disk > span > i.usage:after {
+  background: #b5732f;
+}
+/* Status badges stay clearly colored on white. */
+.light-theme .badge {
+  border-color: #9fd8c4;
+  background: #e9f7f1;
+  color: #157254;
+}
+.light-theme .badge.warning {
+  border-color: #ecd3a0;
+  background: #fff6e4;
+  color: #94601a;
+}
+.light-theme .badge.info {
+  border-color: #b8cdf3;
+  background: #eaf2ff;
+  color: #2857a8;
+}
+/* Node "管理" trigger was locked to a dark surface with !important. */
+.light-theme .node-manage-trigger {
+  border-color: #ccd8e5 !important;
+  background: #f5f8fb !important;
+  color: #42566e !important;
+}
+
+/* Light theme: monitor / metric panels inside node and workload views. */
+.light-theme .node-resource-state-grid article > span,
+.light-theme .node-resource-state-grid article > small,
+.light-theme .node-metric-source {
+  color: #465c73;
+}
+.light-theme .node-resource-state-grid article > i {
+  background: #dbe4ee;
+}
+.light-theme .node-resource-state-grid article > i em {
+  background: #0e8f9b;
+}
+.light-theme .node-resource-state-grid article > i.request em {
+  background: #4a6fc4;
+}
+
+/* Light theme: tabbed detail dialog (workloads / services / RBAC detail).
+   responsive-v7.css hardcodes dark chips and tab text that never get a
+   light-theme override, so labels stay near-black and tabs stay pale. */
+.light-theme .detail-tabs {
+  border-bottom-color: #d8e2ed;
+}
+.light-theme .detail-tabs button {
+  color: #5c6f85;
+}
+.light-theme .detail-tabs button:hover {
+  color: #126a79;
+}
+.light-theme .detail-chip {
+  border-color: #ccd8e5;
+  background: #f1f5f9;
+  color: #344b63;
+  font-weight: 500;
+}
+.light-theme .detail-chip b {
+  color: #172235;
+}
+/* Container / scheduling rows: image and values must not stay pale. */
+.light-theme .detail-lines > div > b,
+.light-theme .detail-lines > div > small {
+  color: #26364b;
+}
+.light-theme .detail-lines > div > small {
+  color: #5c6f85;
+  font-size: 10px;
+}
+.light-theme .muted-value {
+  color: #465c73;
+}
+
+/* Light theme: ConfigMap / Secret / generic resource detail metrics
+   (resource-consistency-v56.js). Make the summary values unmistakable. */
+.light-theme .resource-detail-card-v56 .detail-metrics > div {
+  background: #f7f9fc !important;
+  border-color: #d6e0ea !important;
+}
+.light-theme .resource-detail-card-v56 .detail-metrics span {
+  color: #5c6f85;
+}
+.light-theme .resource-detail-card-v56 .detail-metrics b {
+  color: #172235 !important;
+  font-weight: 700;
+}
+.light-theme .resource-v56-data-row b {
+  color: #243a50;
+}
+.light-theme .resource-v56-data-row code {
+  color: #3f586f;
+}
+
+/* Secret reveal / copy controls (detail rows and edit form rows). */
+.secret-actions-v56 {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: auto;
+}
+.secret-reveal-v56,
+.secret-copy-v56,
+.config-secret-toggle,
+.config-secret-copy {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #c8d6e3;
+  border-radius: 6px;
+  background: #f5f8fb;
+  color: #4a6a82;
+  cursor: pointer;
+}
+.secret-reveal-v56 svg,
+.secret-copy-v56 svg,
+.config-secret-toggle svg,
+.config-secret-copy svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.secret-reveal-v56:hover,
+.secret-copy-v56:hover,
+.config-secret-toggle:hover,
+.config-secret-copy:hover {
+  border-color: #0e8f9b;
+  color: #0e8f9b;
+  background: #e8f6f7;
+}
+.secret-reveal-v56.is-revealed,
+.config-secret-toggle.is-revealed {
+  color: #0e8f9b;
+  border-color: #9fd8dd;
+  background: #e8f6f7;
+}
+.secret-masked {
+  letter-spacing: 1px;
+}
+.secret-visible {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Edit form: value field holds textarea + two action buttons. */
+.config-value-field { position: relative; }
+.config-secret-toggle,
+.config-secret-copy {
+  position: absolute;
+  top: 6px;
+}
+.config-secret-toggle { right: 41px; }
+.config-secret-copy { right: 6px; }
+.config-value-field > textarea.secret-value-masked,
+.config-value-field > textarea {
+  padding-right: 74px !important;
+}
+
+/* Light theme: dark-red delete buttons in config/secret edit forms. */
+.config-remove-value,
+.config-edit-row > button[data-remove-config],
+.config-meta-row .config-remove-value {
+  border-color: #e7bdc8 !important;
+  background: #fff1f4 !important;
+  color: #a2334f !important;
+}
+
+/* Light theme: RBAC / role-binding list table secondary text. */
+.light-theme .rbac-table th {
+  background: #f1f5f9;
+  color: #607086;
+}
+.light-theme .rbac-table td small {
+  color: #5c7289;
+}
+.light-theme .rbac-cell-main {
+  color: #213248;
+}
+.light-theme .rbac-resource-name > b {
+  color: #172235;
+}
+.light-theme .rbac-role-ref {
+  color: #2c5b8a;
+}
+
+/* Light theme: keep function menus inside modal dialogs attached to their
+   trigger so they stay clickable (shell-layout fixed positioning breaks under
+   a modal's backdrop-filter). */
+.manage-modal .platform-function-menu > div,
+.manage-modal .platform-toolbar-menu > div {
+  box-shadow: 0 18px 44px #526b8730 !important;
+}
+
+/* Light theme: persistent volume claim / storage list table.
+   node-storage-v65.css sets td small to var(--muted) with no light override,
+   leaving capacity "申请 xx Gi" and volume names nearly invisible. */
+.light-theme .storage-table-v65 th {
+  background: #f1f5f9;
+  color: #607086;
+}
+.light-theme .storage-table-v65 td {
+  color: #26364b;
+}
+.light-theme .storage-table-v65 td b {
+  color: #172235;
+  font-weight: 600;
+}
+.light-theme .storage-table-v65 td small {
+  color: #4a6178;
+}
+.light-theme .storage-table-v65 .badge.info {
+  border-color: #b8cdf3;
+  background: #eaf2ff;
+  color: #2857a8;
+}
+
+/* Light theme: event center uses .human-table, whose td color is only defined
+   for the dark theme (#8091aa). Give every cell readable text on white. */
+.light-theme .human-table td {
+  color: #26364b;
+}
+.light-theme .human-table td b {
+  color: #172235;
+}
+.light-theme .event-center-row td {
+  color: #2e4258;
+}
+.light-theme .event-center-row.warning td {
+  color: #5a3b3e;
+}
+.light-theme .event-type {
+  border-color: #9fd8c4;
+  background: #e9f7f1;
+  color: #157254;
+}
+.light-theme .event-type.warning {
+  border-color: #ecc0c6;
+  background: #fff0f3;
+  color: #a2334f;
+}
+
+/* Light theme: platform users table secondary text. */
+.light-theme .platform-user-table td {
+  color: #26364b;
+}
+.light-theme .platform-user-table td:nth-child(2) b {
+  color: #172235;
+}
+.light-theme .platform-user-table td:nth-child(2) small {
+  color: #536b82;
+}
+.light-theme .platform-user-protected {
+  color: #5c7289;
+}
+.light-theme .platform-user-form label small {
+  color: #5c7289;
+}
+
+/* Login overlay theme toggle (top-right). Works in both themes. */
+.login-theme-toggle-v78 {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 1001;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #cbd8e5;
+  border-radius: 9px;
+  background: #ffffffd9;
+  color: #344b63;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px #405b7620;
+}
+.login-theme-toggle-v78:hover {
+  border-color: #9fd8dd;
+  color: #126a79;
+  background: #fff;
+}
+body:not(.light-theme) .login-theme-toggle-v78 {
+  border-color: #31506b;
+  background: #101a2ad9;
+  color: #b7d4e7;
+}
+body:not(.light-theme) .login-theme-toggle-v78:hover {
+  border-color: #44e1e6;
+  color: #dffcff;
+}
+
+/* Light theme: global sweep of UI elements that were hardcoded for dark.
+   Intentionally-dark surfaces (terminals, logs, code editors, SSH screens)
+   are excluded — they stay dark in both themes by design. */
+.light-theme .scope-badge,
+.light-theme .scope-badge.cluster {
+  border-color: #cbd8e5;
+  background: #eef4fa;
+  color: #3c5570;
+}
+.light-theme .clear-filters {
+  border-color: #ccd8e5;
+  background: #f5f8fb;
+  color: #42566e;
+}
+.light-theme .clear-filters:hover {
+  border-color: #9fd8dd;
+  color: #126a79;
+}
+.light-theme .kind-card {
+  border-color: #d6e0ea;
+  background: #f8fafc;
+}
+.light-theme .kind-card b { color: #172235; }
+.light-theme .kind-card span { color: #5c7289; }
+.light-theme .kind-card i { color: #0e8f9b; }
+.light-theme .dynamic-head {
+  background: #f1f5f9;
+  color: #5c7289;
+}
+.light-theme .secret-note,
+.light-theme .metrics-unavailable {
+  border-color: #e4c78c;
+  background: #fff8e9;
+  color: #7a5a1c;
+}
+.light-theme .current-workload-kind b {
+  border-color: #b8d4e0;
+  background: #eaf5f9;
+  color: #126a79;
+}
+.light-theme .yaml-auto-status {
+  border-color: #cbd8e5;
+  background: #f7fafc;
+  color: #42566e;
+}
+.light-theme .yaml-auto-status.success {
+  border-color: #9ad6bd;
+  background: #effaf5;
+  color: #157254;
+}
+.light-theme .yaml-auto-status.error {
+  border-color: #ecc0c6;
+  background: #fff0f3;
+  color: #a2334f;
+}
+.light-theme .status-menu > div {
+  border-color: #d6e0ea;
+  background: #fff;
+  box-shadow: 0 14px 38px #405b7630;
+}
+.light-theme .port-forward-success {
+  border-color: #9ad6bd;
+  background: #effaf5;
+}
+.light-theme .port-forward-success b { color: #157254; }
+.light-theme .port-forward-success span { color: #3c7a63; }
+.light-theme .form-error {
+  border-color: #ecc0c6;
+  background: #fff0f3;
+  color: #a2334f;
+}
+/* Delete / remove buttons scattered across forms. */
+.light-theme .remove-mount,
+.light-theme .env-row > button,
+.light-theme .permission-row-remove,
+.light-theme .permission-remove,
+.light-theme .np-rule-head button,
+.light-theme .kv-row button,
+.light-theme .rbac-simple-rows button,
+.light-theme .rbac-subject-edit > button {
+  border-color: #e7bdc8 !important;
+  background: #fff1f4 !important;
+  color: #a2334f !important;
+}
+.light-theme .user-source.source-local {
+  border-color: #9fd8dd;
+  color: #0e8f9b;
+}
+.light-theme .auto-refresh-state {
+  border-color: #ccd8e5;
+  background: #f5f8fb;
+  color: #42566e;
+}

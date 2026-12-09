@@ -32,6 +32,21 @@
   function decimal(value, digits = 1) {
     return String(Number(Number(value || 0).toFixed(digits)));
   }
+  // Render a raw byte count as a Kubernetes binary size (e.g. 1073741824 -> 1Gi).
+  // Values that already carry a unit are returned unchanged.
+  function humanSize(value) {
+    const text = String(value ?? '').trim();
+    if (!text || /[A-Za-z]$/.test(text)) return text;
+    const size = Number(text);
+    if (!Number.isFinite(size) || size < 0) return text;
+    const units = ['Pi', 'Ti', 'Gi', 'Mi', 'Ki'];
+    const factors = [1024 ** 5, 1024 ** 4, 1024 ** 3, 1024 ** 2, 1024];
+    for (let index = 0; index < units.length; index += 1) {
+      if (size >= factors[index] && size % factors[index] === 0) return `${size / factors[index]}${units[index]}`;
+    }
+    if (size > 0 && size < 1024) return `${size}`;
+    return `${decimal(size / 1024 ** 3, 2)}Gi`;
+  }
   function cpuText(value) {
     const milli = typeof value === 'number' ? value : cpuMilli(value);
     return milli >= 1000 ? `${decimal(milli / 1000, milli >= 10000 ? 0 : 2)} C` : `${Math.round(milli)}m`;
@@ -294,7 +309,7 @@
   }
   window.openPvcUpdateV65 = function(namespace,name) {
     const source=it('persistentvolumeclaims').find(item=>ns(item)===namespace&&item.metadata?.name===name); if(!source)return toast('PVC 已不存在'); const current=source.spec?.resources?.requests?.storage||source.status?.capacity?.storage||'';
-    updateModal({title:`更新 PVC · ${name}`,subtitle:`${namespace} · Kubernetes 仅允许扩容存储请求`,body:`<div class="immutable-note">StorageClass、访问模式、绑定卷等字段创建后不可通过此表单修改。</div><div class="form-grid"><label class="full">申请容量<input id="storageV65Size" value="${e(current)}" placeholder="例如 20Gi"></label></div>`,save:async modal=>{const value=modal.querySelector('#storageV65Size').value.trim();if(!value)throw Error('申请容量不能为空');if(bytes(value)<bytes(current))throw Error(`PVC 不能缩容，当前申请容量为 ${current}`);const object=clean(source);object.spec.resources=object.spec.resources||{};object.spec.resources.requests={...(object.spec.resources.requests||{}),storage:value};await applyObject(object)}});
+    updateModal({title:`更新 PVC · ${name}`,subtitle:`${namespace} · Kubernetes 仅允许扩容存储请求`,body:`<div class="immutable-note">StorageClass、访问模式、绑定卷等字段创建后不可通过此表单修改。</div><div class="form-grid"><label class="full">申请容量<input id="storageV65Size" value="${e(humanSize(current))}" placeholder="例如 20Gi"></label></div>`,save:async modal=>{const value=modal.querySelector('#storageV65Size').value.trim();if(!value)throw Error('申请容量不能为空');if(bytes(value)<bytes(current))throw Error(`PVC 不能缩容，当前申请容量为 ${humanSize(current)}`);const object=clean(source);object.spec.resources=object.spec.resources||{};object.spec.resources.requests={...(object.spec.resources.requests||{}),storage:value};await applyObject(object)}});
   };
   window.openStorageClassUpdateV65 = function(name) {
     const source=it('storageclasses.storage.k8s.io').find(item=>item.metadata?.name===name);if(!source)return toast('StorageClass 已不存在');const isDefault=source.metadata?.annotations?.['storageclass.kubernetes.io/is-default-class']==='true'||source.metadata?.annotations?.['storageclass.beta.kubernetes.io/is-default-class']==='true';

@@ -1,0 +1,70 @@
+/* v79: default background image (watermark-free artwork).
+   The artwork is split light-left / dark-right, so the login card is placed on
+   the half that matches the active theme. Loaded last so it wins over the
+   gradient backgrounds defined in platform-users-v58.css / styles.css. */
+:root {
+  --default-bg-v79: url("default-bg-v79.jpg");
+}
+
+/* The app shell keeps its flat theme colour. The artwork is deliberately
+   split light/dark, so showing it behind the console would draw a hard seam
+   down the middle of every page. It is used only on the default home page
+   (the login screen) below, where the split is part of the composition. */
+
+/* Login screen = default home page: show the artwork at full strength. */
+body.light-theme .platform-login-overlay,
+body:not(.light-theme) .platform-login-overlay {
+  background-color: #eef4f9;
+  background-image: var(--default-bg-v79);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+}
+body:not(.light-theme) .platform-login-overlay {
+  background-color: #050912;
+  /* Dark theme keeps the whole screen dark: dim the artwork's pale left half
+     while leaving the tech illustration on the right at full strength. */
+  background-image: linear-gradient(90deg,
+      rgba(5, 9, 18, .84) 0%,
+      rgba(5, 9, 18, .80) 45%,
+      rgba(5, 9, 18, .12) 60%,
+      rgba(5, 9, 18, 0) 74%), var(--default-bg-v79);
+}
+
+/* On wide screens put the card on the matching half: light theme on the pale
+   left, dark theme on the deep-blue right. */
+@media (min-width: 1100px) {
+  body.light-theme .platform-login-overlay {
+    justify-items: start;
+    padding-left: clamp(48px, 9vw, 180px);
+  }
+  body:not(.light-theme) .platform-login-overlay {
+    justify-items: end;
+    padding-right: clamp(48px, 9vw, 180px);
+  }
+}
+
+/* Narrow viewports keep the card centred and dim the split artwork so text
+   and inputs never sit on a half-light / half-dark seam. */
+@media (max-width: 1099px) {
+  body.light-theme .platform-login-overlay {
+    background-image: linear-gradient(rgba(238, 244, 249, .74), rgba(238, 244, 249, .74)), var(--default-bg-v79);
+  }
+  body:not(.light-theme) .platform-login-overlay {
+    background-image: linear-gradient(rgba(5, 9, 18, .74), rgba(5, 9, 18, .74)), var(--default-bg-v79);
+  }
+}
+
+/* The top-right theme switch stays legible above the new artwork. */
+body.light-theme .login-theme-toggle-v78 {
+  background: #ffffffef;
+  border-color: #b9cedd;
+  color: #243c55;
+  box-shadow: 0 6px 22px #06203340;
+}
+body:not(.light-theme) .login-theme-toggle-v78 {
+  background: #0c1726ef;
+  border-color: #31506b;
+  color: #d5e9f7;
+  box-shadow: 0 6px 22px #00000060;
+}

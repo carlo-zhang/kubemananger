@@ -61,8 +61,56 @@
   }
   function configRows(resource, secret) {
     const values = {...(resource.data || {}), ...(resource.binaryData || {})};
-    return Object.entries(values).map(([key, value]) => `<div class="resource-v56-data-row"><b>${e(key)}</b><code title="${secret ? 'Secret 值不会在详情中明文显示' : e(value)}">${secret ? '••••••••' : e(String(value).length > 240 ? `${String(value).slice(0, 240)}…` : value)}</code></div>`).join('') || '<div class="empty-state">没有数据项</div>';
+    return Object.entries(values).map(([key, value]) => {
+      if (!secret) return `<div class="resource-v56-data-row"><b>${e(key)}</b><code title="${e(value)}">${e(String(value).length > 240 ? `${String(value).slice(0, 240)}…` : value)}</code></div>`;
+      // Secret values are base64 in the API payload. Keep them out of the DOM
+      // until the eye button is clicked, then decode locally for display.
+      return `<div class="resource-v56-data-row"><b>${e(key)}</b><code class="secret-masked" data-secret-value="${e(String(value || ''))}" title="点击眼睛查看值">••••••••</code><span class="secret-actions-v56"><button type="button" class="secret-reveal-v56" aria-label="显示 ${e(key)} 的值" title="显示值">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>'}</button><button type="button" class="secret-copy-v56" aria-label="复制 ${e(key)} 的值" title="复制值">${'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'}</button></span></div>`;
+    }).join('') || '<div class="empty-state">没有数据项</div>';
   }
+
+  function decodeSecretValue(value) {
+    try {
+      const bytes = Uint8Array.from(atob(value || ''), ch => ch.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    } catch (_) { return ''; }
+  }
+
+  document.addEventListener('click', event => {
+    const copy = event.target.closest?.('.secret-copy-v56');
+    if (copy) {
+      event.preventDefault();
+      event.stopPropagation();
+      const code = copy.closest('.resource-v56-data-row')?.querySelector('code');
+      if (!code) return;
+      const text = decodeSecretValue(code.dataset.secretValue || '');
+      navigator.clipboard.writeText(text).then(() => toast('值已复制')).catch(() => toast('浏览器未允许写入剪贴板'));
+      return;
+    }
+    const eye = event.target.closest?.('.secret-reveal-v56');
+    if (!eye) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const code = eye.closest('.resource-v56-data-row')?.querySelector('code');
+    if (!code?.classList.contains('secret-masked')) return;
+    const revealed = code.dataset.revealed === 'true';
+    if (revealed) {
+      code.textContent = '••••••••';
+      code.classList.remove('secret-visible');
+      code.dataset.revealed = 'false';
+      eye.setAttribute('aria-label', '显示值');
+      eye.setAttribute('title', '显示值');
+      eye.classList.remove('is-revealed');
+    } else {
+      const text = decodeSecretValue(code.dataset.secretValue || '');
+      code.textContent = text.length > 400 ? `${text.slice(0, 400)}…` : text;
+      code.classList.add('secret-visible');
+      code.dataset.revealed = 'true';
+      eye.classList.add('is-revealed');
+      eye.setAttribute('aria-label', '隐藏值');
+      eye.setAttribute('title', '隐藏值');
+    }
+  });
   window.configResourceDetail = async function(kind, namespace, name) {
     const inventory = it(kind).find(item => ns(item) === namespace && item.metadata?.name === name);
     if (!inventory) return toast('配置资源已不存在');
