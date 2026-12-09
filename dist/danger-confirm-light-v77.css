@@ -1,0 +1,64 @@
+/* Light-theme readability fixes (v77).
+   Both the destructive-action dialogs and the node detail cards hardcode
+   dark-theme text colors in older stylesheets, so they stay pale or nearly
+   invisible once the light theme is selected. */
+
+/* Destructive-action confirmations: keep them legible in the light theme.
+   wizard-v3.css hardcodes a dark red panel with pink/low-contrast text, which
+   both clashes with the light theme and makes the details hard to read. */
+.light-theme .danger-confirm,
+.light-theme .confirm-box{
+  border:1px solid #e6b9c4;
+  background:#fff3f5;
+  color:#304a63;
+  box-shadow:0 1px 2px rgba(120,40,60,.06)
+}
+.light-theme .danger-confirm b{
+  color:#a12e48;
+  font-weight:600
+}
+.light-theme .danger-confirm p,
+.light-theme .confirm-box p{
+  color:#52677d;
+  line-height:1.6
+}
+.light-theme .danger-confirm .inline-check{
+  color:#304a63
+}
+.light-theme .danger-confirm .inline-check input{
+  accent-color:#a12e48
+}
+
+/* Node / resource detail metric cards.
+   services-v2.css sets span to #7990a9 and b to #e0edf8 for the dark theme.
+   responsive-v7.css only recolors the card container, not the text, leaving
+   near-white values on a near-white background in the light theme. */
+.light-theme .detail-metrics>div{
+  background:#f7f9fc!important;
+  border-color:#d6e0ea!important
+}
+.light-theme .detail-metrics span{
+  color:#5c6f85;
+  font-size:12px;
+  font-weight:500
+}
+.light-theme .detail-metrics b{
+  color:#172235;
+  font-weight:600
+}
+
+/* Detail lines: make labels and values a consistent, readable weight. */
+.light-theme .detail-lines>div{
+  background:#f7f9fc!important;
+  border-color:#d6e0ea!important;
+  color:#3d5168
+}
+.light-theme .detail-lines>div>span{
+  color:#5c6f85!important
+}
+.light-theme .detail-lines b{
+  color:#213248!important;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600
+}

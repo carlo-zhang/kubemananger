@@ -3,9 +3,15 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without v (e.g. 0.0.1); must match Chart.yaml'
+        required: true
+        type: string
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ inputs.version || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -19,12 +25,19 @@ jobs:
       - uses: actions/checkout@v6
       - id: version
         name: Verify release version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         shell: bash
         run: |
-          [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH tag"; exit 1; }
-          version="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            version="${INPUT_VERSION}"
+          else
+            [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH tag"; exit 1; }
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected MAJOR.MINOR.PATCH version"; exit 1; }
           chart_version="$(sed -n 's/^version: //p' charts/kubemanager/Chart.yaml | head -1)"
-          [[ "${version}" == "${chart_version}" ]] || { echo "Chart version ${chart_version} does not match tag ${version}"; exit 1; }
+          [[ "${version}" == "${chart_version}" ]] || { echo "Chart version ${chart_version} does not match version ${version}"; exit 1; }
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - uses: actions/setup-go@v6
         with:
@@ -73,7 +86,7 @@ jobs:
           push: true
           tags: |
             ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}
-            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:v${{ needs.validate.outputs.version }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ needs.validate.outputs.version }}
@@ -111,26 +124,34 @@ jobs:
           helm package charts/kubemanager --destination dist
           printf '%s' "${GH_TOKEN}" | helm registry login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
           helm push "dist/kubemanager-${VERSION}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts"
-      - name: Build chart-syner offline bundle
+      - name: Build chart-syner offline bundles
         env:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           bash scripts/build-chart-syner.sh \
             --version "${VERSION}" \
             --chart-dir charts/kubemanager \
-            --output-dir "dist/chart-syner-v${VERSION}" \
+            --output-dir dist \
             --app-image "ghcr.io/${GITHUB_REPOSITORY}:${VERSION}"
           cd dist
-          sha256sum "kubemanager-${VERSION}.tgz" "chart-syner-v${VERSION}.tar.gz" > SHA256SUMS
+          sha256sum "kubemanager-${VERSION}.tgz" \
+            "chart-syner-v${VERSION}-amd64.tar.gz" \
+            "chart-syner-v${VERSION}-arm64.tar.gz" > SHA256SUMS
       - name: Publish GitHub release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
-          assets=("dist/kubemanager-${VERSION}.tgz" "dist/chart-syner-v${VERSION}.tar.gz" dist/SHA256SUMS)
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
+          tag="v${VERSION}"
+          assets=(
+            "dist/kubemanager-${VERSION}.tgz"
+            "dist/chart-syner-v${VERSION}-amd64.tar.gz"
+            "dist/chart-syner-v${VERSION}-arm64.tar.gz"
+            dist/SHA256SUMS
+          )
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            gh release upload "${tag}" "${assets[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" \
-              --title "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+            gh release create "${tag}" "${assets[@]}" \
+              --title "${tag}" --generate-notes --verify-tag
           fi
