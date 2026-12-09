@@ -3,7 +3,7 @@ async function runNode(body,msg){toast('正在执行节点操作…');await api(
 function nodeSchedule(name,cordon){modal(cordon?'暂停节点调度':'恢复节点调度',`<div class="confirm-box"><b>${e(name)}</b><p>${cordon?'现有 Pod 不受影响，新 Pod 将不再调度到此节点。':'节点将重新接受新 Pod 调度。'}</p></div>`,()=>runNode({name,action:cordon?'cordon':'uncordon'},cordon?'节点已暂停调度':'节点已恢复调度'),'确认')}
 function nodeMeta(name,action){
   const node=it('nodes').find(x=>x.metadata.name===name),items={...(action==='label'?(node?.metadata.labels||{}):(node?.metadata.annotations||{}))},title=action==='label'?'节点标签':'节点注解';
-  modal(title,`<div class="existing-meta node-meta-editor"><div class="meta-title"><b>${title}</b><span id="nodeMetaCount">${Object.keys(items).length} 项</span></div><div class="meta-list" id="nodeMetaRows"></div></div><div class="meta-add node-meta-add"><button class="action-btn" id="nodeMetaAdd" type="button">＋ 添加${title.slice(2)}</button></div>`,async m=>{
+  modal(title,`<div class="existing-meta node-meta-editor"><div class="meta-title"><b>${title}</b><span id="nodeMetaCount">${Object.keys(items).length} 项</span></div><label class="node-meta-search"><span>检索${title}</span><input id="nodeMetaSearch" type="search" placeholder="输入键或值" autocomplete="off"></label><div class="meta-list" id="nodeMetaRows"></div><div id="nodeMetaEmpty" class="node-meta-empty" hidden>没有匹配的${title}</div></div><div class="meta-add node-meta-add"><button class="action-btn" id="nodeMetaAdd" type="button">＋ 添加${title.slice(2)}</button></div>`,async m=>{
     const desired={};
     m.querySelectorAll('[data-node-meta-row]').forEach(row=>{
       const key=row.querySelector('[data-node-meta-key]').value.trim(),value=row.querySelector('[data-node-meta-value]').value;
@@ -21,8 +21,15 @@ function nodeMeta(name,action){
       await api('/api/node',{method:'POST',body:JSON.stringify(body)});
     }
   },'保存全部');
-  const overlay=[...document.querySelectorAll('.manage-modal')].at(-1),rows=overlay.querySelector('#nodeMetaRows'),count=overlay.querySelector('#nodeMetaCount');
-  const refreshCount=()=>{count.textContent=`${rows.querySelectorAll('[data-node-meta-row]').length} 项`};
+  const overlay=[...document.querySelectorAll('.manage-modal')].at(-1),rows=overlay.querySelector('#nodeMetaRows'),count=overlay.querySelector('#nodeMetaCount'),search=overlay.querySelector('#nodeMetaSearch'),empty=overlay.querySelector('#nodeMetaEmpty');
+  const refreshCount=()=>{
+    const all=[...rows.querySelectorAll('[data-node-meta-row]')],query=search.value.trim().toLocaleLowerCase();
+    let visible=0;
+    all.forEach(row=>{const matched=!query||[row.querySelector('[data-node-meta-key]').value,row.querySelector('[data-node-meta-value]').value].some(value=>value.toLocaleLowerCase().includes(query));row.hidden=!matched;if(matched)visible++});
+    count.textContent=query?`${visible} / ${all.length} 项`:`${all.length} 项`;
+    empty.hidden=visible!==0;
+  };
+  search.addEventListener('input',refreshCount);
   const addRow=(key='',value='')=>{
     const row=document.createElement('div');
     row.className='meta-row node-meta-editor-row';
@@ -30,10 +37,11 @@ function nodeMeta(name,action){
     const valueField=action==='annotate'?`<textarea data-node-meta-value class="mini-area" placeholder="允许留空或输入多行内容">${e(value)}</textarea>`:`<input data-node-meta-value value="${e(value)}" placeholder="允许留空">`;
     row.innerHTML=`<label><span>键</span><input data-node-meta-key value="${e(key)}" placeholder="workload.example.com/type"></label><label><span>值</span>${valueField}</label><button type="button" class="danger" data-node-meta-remove aria-label="删除${e(key||title.slice(2))}">删除</button>`;
     row.querySelector('[data-node-meta-remove]').onclick=()=>{row.remove();refreshCount()};
+    row.addEventListener('input',refreshCount);
     rows.append(row);refreshCount();
   };
   Object.entries(items).sort(([left],[right])=>left.localeCompare(right)).forEach(([key,value])=>addRow(key,value));
-  overlay.querySelector('#nodeMetaAdd').onclick=()=>{addRow();rows.lastElementChild?.querySelector('[data-node-meta-key]')?.focus()};
+  overlay.querySelector('#nodeMetaAdd').onclick=()=>{search.value='';addRow();rows.lastElementChild?.querySelector('[data-node-meta-key]')?.focus()};
 }
 async function removeNodeMeta(btn,name,action,key){if(!confirm(`确认删除 ${key}？`))return;await runNode({name,action:action==='label'?'remove-label':'remove-annotate',key},action==='label'?'标签已删除':'注解已删除');btn.closest('.manage-modal')?.remove()}
 function nodeTaint(name){let node=it('nodes').find(x=>x.metadata.name===name),taints=node?.spec.taints||[];modal('节点污点',`<div class="existing-meta"><div class="meta-title"><b>已有污点</b><span>${taints.length} 项</span></div><div class="meta-list">${taints.map(t=>`<div class="meta-row"><div><b>${e(t.key)}${t.value?'='+e(t.value):''}</b><span>${e(t.effect)}${t.timeAdded?' · '+e(t.timeAdded):''}</span></div><button type="button" class="danger" onclick="removeNodeTaint(this,'${e(name)}','${e(t.key)}','${e(t.effect||'')}')">删除</button></div>`).join('')||'<div class="empty-mounts compact">暂无污点</div>'}</div></div><div class="meta-add"><h4>新增或覆盖</h4><div class="form-grid"><label>键<input id="key" placeholder="例如 dedicated"></label><label>值<input id="value" placeholder="例如 platform"></label><label>Effect<select id="effect"><option>NoSchedule</option><option>PreferNoSchedule</option><option>NoExecute</option></select></label></div></div>`,m=>runNode({name,action:'taint',key:m.querySelector('#key').value,value:m.querySelector('#value').value,effect:m.querySelector('#effect').value},'节点污点已设置'),'保存污点')}
