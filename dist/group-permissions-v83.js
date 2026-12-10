@@ -130,7 +130,7 @@
 /* Decorate the group list cards with the count of inherited permissions. */
 (() => {
   let groups = [];
-  api('/api/platform-groups').then(res => { groups = res.items || []; decorate(); }).catch(() => {});
+  api('/api/platform-groups').then(res => { groups = res.items || []; safeDecorate(); }).catch(() => {});
   const decorate = () => {
     document.querySelectorAll('.platform-group-card').forEach(card => {
       if (card.dataset.gpDecorated) return;
@@ -139,12 +139,12 @@
       if (!id || !groups.length) return;
       const g = groups.find(x => x.id === id);
       if (!g) return;
-      card.dataset.gpDecorated = '1';
       const dl = card.querySelector('dl');
       if (!dl) return;
       const nPerm = g.permissions?.length || 0;
       const nRbac = g.rbacBindings?.length || 0;
       if (!nPerm && !nRbac) return;
+      card.dataset.gpDecorated = '1';
       const dt = document.createElement('dt');
       dt.textContent = '授权范围';
       const dd = document.createElement('dd');
@@ -152,6 +152,14 @@
       dl.append(dt, dd);
     });
   };
-  new MutationObserver(() => decorate()).observe(document.body, { childList: true, subtree: true });
-  decorate();
+  // decorate() appends nodes to the observed subtree; guard re-entrancy so
+  // its own mutations cannot retrigger the observer in a tight loop.
+  let busy = false;
+  const safeDecorate = () => {
+    if (busy) return;
+    busy = true;
+    try { decorate(); } finally { busy = false; }
+  };
+  new MutationObserver(() => safeDecorate()).observe(document.body, { childList: true, subtree: true });
+  safeDecorate();
 })();

@@ -1,16 +1,12 @@
-/* v80: keep the login screen on the fixed light composition and remove the
-   retired top-right theme switch injected by workload-column-v78.js.
+/* v80: the login page theme switch is retired via CSS (login-light-v80.css
+   sets display:none !important on .login-theme-toggle-v78).
 
-   The theme itself is still switchable from the in-app header (#themeToggle),
-   so we only neutralise the login-specific toggle here. */
+   IMPORTANT: do NOT remove that button from JS. workload-column-v78.js has a
+   MutationObserver that re-injects it whenever it is missing; a JS observer
+   that removes it would fight with v78 forever and lock up the page. The CSS
+   approach hides it without touching the DOM, so no observer loop occurs.
+
+   Theme switching still works from the in-app header (#themeToggle). */
 (() => {
-  const removeToggle = () => {
-    document.querySelectorAll('.login-theme-toggle-v78').forEach(node => node.remove());
-  };
-  removeToggle();
-  const observer = new MutationObserver(() => removeToggle());
-  observer.observe(document.body, { childList: true, subtree: true });
-  // The v78 observer may re-inject on the next tick; sweep once more after it.
-  requestAnimationFrame(removeToggle);
-  setTimeout(removeToggle, 60);
+  // Intentionally empty. Kept as a load point for historical references.
 })();

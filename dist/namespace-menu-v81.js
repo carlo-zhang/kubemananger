@@ -76,8 +76,17 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeAll(null);
   });
-  const observer = new MutationObserver(() => decorate());
+  // Guard against re-entrancy: decorate() itself mutates the DOM (inserting
+  // the menu, removing the old buttons). Without this flag those mutations
+  // re-trigger the observer and can spin the main thread.
+  let busy = false;
+  const safeDecorate = () => {
+    if (busy) return;
+    busy = true;
+    try { decorate(); } finally { busy = false; }
+  };
+  const observer = new MutationObserver(() => safeDecorate());
   observer.observe(document.body, { childList: true, subtree: true });
-  decorate();
-  requestAnimationFrame(decorate);
+  safeDecorate();
+  requestAnimationFrame(safeDecorate);
 })();
