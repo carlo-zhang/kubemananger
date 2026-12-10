@@ -1,0 +1,80 @@
+/* v84: flatten the audit filter popover into an always-visible inline toolbar.
+   Previously the filters were hidden behind a "筛选条件" <details> popup. This
+   layer turns that popup into a compact, single-row (wrapping) toolbar so the
+   filter fields are visible at a glance, matching the other module toolbars. */
+
+.audit-commandbar > details.audit-filter-popover {
+  flex: 1 1 auto;
+  min-width: 0;
+  z-index: auto;
+}
+
+/* The summary toggle is no longer needed: filters are always shown. */
+.audit-commandbar > details.audit-filter-popover > summary {
+  display: none !important;
+}
+
+/* Convert the absolutely-positioned popup into an inline wrapping toolbar. */
+.audit-commandbar .audit-filter-panel {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: none !important;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Label + control on one line, compact. */
+.audit-commandbar .audit-filter-panel > label {
+  display: inline-flex !important;
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+.audit-commandbar .audit-filter-panel > label > span {
+  white-space: nowrap;
+}
+.audit-commandbar .audit-filter-panel input,
+.audit-commandbar .audit-filter-panel select {
+  height: 36px;
+  margin: 0;
+}
+.audit-commandbar .audit-filter-panel .resource-search input { width: 210px; }
+.audit-commandbar .audit-filter-panel .resource-filter input { width: 160px; }
+.audit-commandbar .audit-filter-panel .compact select { width: 86px; }
+
+/* Actions sit at the end of the toolbar. */
+.audit-commandbar .audit-filter-actions {
+  align-items: center;
+  margin-left: auto;
+  gap: 8px;
+}
+.audit-commandbar .audit-command-actions {
+  flex: 0 0 auto;
+}
+
+/* Light theme: give the inline labels enough contrast; keep the bar transparent. */
+.light-theme .audit-commandbar .audit-filter-panel > label { color: #52627a; }
+
+@media (max-width: 900px) {
+  .audit-commandbar { flex-wrap: wrap !important; }
+  .audit-commandbar > details.audit-filter-popover { flex: 1 1 100%; }
+  .audit-commandbar .audit-filter-actions { margin-left: 0; }
+  .audit-commandbar .audit-filter-panel .resource-search input,
+  .audit-commandbar .audit-filter-panel .resource-filter input { width: 140px; }
+}

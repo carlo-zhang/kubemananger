@@ -1,0 +1,104 @@
+/* v85 — UI consistency pass requested after v0.0.4.
+   Deliberately CSS-only (plus small edits to existing scripts): no new
+   MutationObservers, so we avoid the observer feedback loop that froze the
+   page in v0.0.4. */
+
+/* 1. Toolbar alignment ---------------------------------------------------
+   Count text stays on the left; refresh / clear / create form one
+   right-aligned action group on every module-filterbar. */
+.module-filterbar:not(.audit-commandbar) > .action-btn:not(.primary-action),
+.module-filterbar:not(.audit-commandbar) > [id$="Refresh"],
+.module-filterbar:not(.audit-commandbar) > [id$="refresh"] { order: 92; }
+.module-filterbar:not(.audit-commandbar) > .filter-refresh-v72 { order: 91; }
+.module-filterbar:not(.audit-commandbar) > .clear-filters,
+.module-filterbar:not(.audit-commandbar) > [id$="Clear"],
+.module-filterbar:not(.audit-commandbar) > [data-audit-filter-clear] { order: 90; }
+.module-filterbar:not(.audit-commandbar) > div:first-child { margin-right: auto; }
+.module-filterbar:not(.audit-commandbar) > .primary-action:last-child {
+  order: 100;
+  margin-left: 0 !important;
+}
+.module-filterbar:not(.audit-commandbar) > #refreshEvents { margin-left: auto; }
+@media (max-width: 760px) {
+  .module-filterbar:not(.audit-commandbar) > div:first-child { margin-right: 0; }
+}
+
+/* 2. Row "管理" menus ----------------------------------------------------
+   Compact three-dot trigger, matching the namespace list. The <details>
+   popup, hover behaviour and action buttons are untouched. */
+.platform-row-menu > summary {
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  border-color: #cdd8e5 !important;
+  background: #f8fafc !important;
+  color: #243c55 !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+}
+.platform-row-menu > summary::-webkit-details-marker { display: none; }
+.platform-row-menu > summary > i { display: none; }
+.platform-row-menu > summary::after {
+  content: '⋮';
+  color: inherit;
+  font-size: 17px;
+  line-height: 1;
+}
+.platform-row-menu > summary:hover,
+.platform-row-menu[open] > summary { border-color: #7ea8cc !important; background: #e8f1fa !important; }
+body:not(.light-theme) .platform-row-menu > summary {
+  border-color: #29425e !important;
+  background: #111f33 !important;
+  color: #d7e6f7 !important;
+}
+body:not(.light-theme) .platform-row-menu > summary:hover,
+body:not(.light-theme) .platform-row-menu[open] > summary {
+  border-color: #3d6185 !important;
+  background: #1b3050 !important;
+}
+
+/* 3. Secret detail data rows ---------------------------------------------
+   Key above value (vertical logic), reveal/copy pinned to the far right. */
+.resource-v56-data-row.secret-row-v85 {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "key actions" "value actions";
+  align-items: start;
+  row-gap: 6px;
+}
+.resource-v56-data-row.secret-row-v85 > b { grid-area: key; }
+.resource-v56-data-row.secret-row-v85 > code { grid-area: value; }
+.resource-v56-data-row.secret-row-v85 > .secret-actions-v56 {
+  grid-area: actions;
+  align-self: center;
+  justify-self: end;
+  margin-left: 12px;
+}
+@media (max-width: 760px) {
+  .resource-v56-data-row.secret-row-v85 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+}
+body:not(.light-theme) .secret-reveal-v56,
+body:not(.light-theme) .secret-copy-v56 {
+  border-color: #29425e;
+  background: #111f33;
+  color: #a9c6e0;
+}
+body:not(.light-theme) .secret-reveal-v56:hover,
+body:not(.light-theme) .secret-copy-v56:hover {
+  border-color: #3d6185;
+  background: #1b3050;
+  color: #9ce9ef;
+}
+
+/* 4. Event centre combined search ----------------------------------------
+   The type selector now lives inside the search box; the keyword input
+   still filters across name / reason / object / message. */
+.event-combined-search-v85 { display: grid; gap: 6px; min-width: 0; }
+.event-combined-search-v85 > div { height: 38px; padding-left: 0; }
+.event-combined-search-v85 select { width: 112px; }
+.event-combined-search-v85 input { min-width: 0; }

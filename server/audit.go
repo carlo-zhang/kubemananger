@@ -314,6 +314,17 @@ func auditOperation(r *http.Request) string {
 		default:
 			return "platform-user.manage"
 		}
+	case "/api/platform-groups":
+		switch r.Method {
+		case http.MethodPost:
+			return "platform-group.create"
+		case http.MethodPut, http.MethodPatch:
+			return "platform-group.update"
+		case http.MethodDelete:
+			return "platform-group.delete"
+		default:
+			return "platform-group.manage"
+		}
 	case "/api/platform-user-permissions":
 		return "platform-user.permission.update"
 	case "/api/platform-rbac-templates":
@@ -435,6 +446,13 @@ func applyAuditEndpointDefaults(r *http.Request, metadata *auditRequestMetadata)
 	switch r.URL.Path {
 	case "/api/platform-users", "/api/platform-users/reset-password", "/api/platform-users/unlock", "/api/platform-users/reset-totp":
 		metadata.Kind = "PlatformUser"
+	case "/api/platform-groups":
+		metadata.Kind = "PlatformUserGroup"
+		// For PUT/DELETE prefer the id in the query string; on create the
+		// group name is already captured from the JSON "name" field above.
+		if id := r.URL.Query().Get("id"); id != "" {
+			metadata.Name = id
+		}
 	case "/api/platform-user-permissions":
 		metadata.Kind, metadata.Name = "PlatformUserPermission", r.URL.Query().Get("userId")
 	case "/api/platform-rbac-templates":

@@ -6,6 +6,7 @@
     'workload.image.update':'修改镜像','workload.scale':'副本伸缩','workload.rollout':'发布 / 重启','workload.state':'启动 / 停止','platform-user.manage':'用户管理',
     'platform-user.create':'创建用户','platform-user.update':'更新用户','platform-user.delete':'删除用户','platform-user.password.reset':'重置用户密码',
     'platform-user.unlock':'解除用户锁定','platform-user.totp.reset':'重置用户二次认证','platform-user.permission':'更新用户授权','platform-user.permission.update':'更新用户授权',
+    'platform-group.create':'创建用户组','platform-group.update':'更新用户组','platform-group.delete':'删除用户组','platform-group.manage':'用户组管理',
     'platform-rbac-template.manage':'管理集群角色模板','platform-rbac-binding.create':'绑定 Kubernetes 权限','platform-rbac-binding.delete':'解绑 Kubernetes 权限',
     'platform-security.update':'更新安全策略','node.manage':'节点管理','helm.manage':'Helm 管理','port-forward.manage':'端口转发',
     'platform-user.security':'用户安全操作','cluster.manage':'集群管理','rbac.manage':'RBAC 管理','helm.repository':'Helm 仓库','container.exec':'容器命令',
@@ -13,7 +14,7 @@
     'cluster.shell.close':'集群控制台结束','cluster.shell.command':'集群控制台命令','audit.export':'导出审计','audit.clear':'清理审计','audit.settings.update':'审计策略更新'
   };
   const labelOperation=value=>operationLabels[value]||value||'—';
-  const resourceKindLabels={platformuser:'用户',platformuserpermission:'用户授权',kubernetesroletemplate:'集群角色模板',kubernetesrolebinding:'Kubernetes 权限绑定',platformsecurity:'安全策略',auditsettings:'审计策略',node:'节点',service:'服务',workload:'工作负载',deployment:'Deployment',statefulset:'StatefulSet',daemonset:'DaemonSet',pod:'Pod',configmap:'ConfigMap',secret:'Secret',namespace:'命名空间',cluster:'集群'};
+  const resourceKindLabels={platformuser:'用户',platformusergroup:'用户组',platformuserpermission:'用户授权',kubernetesroletemplate:'集群角色模板',kubernetesrolebinding:'Kubernetes 权限绑定',platformsecurity:'安全策略',auditsettings:'审计策略',node:'节点',service:'服务',workload:'工作负载',deployment:'Deployment',statefulset:'StatefulSet',daemonset:'DaemonSet',pod:'Pod',configmap:'ConfigMap',secret:'Secret',namespace:'命名空间',cluster:'集群'};
   const roleLabels={admin:'平台管理员',editor:'可写用户',viewer:'只读用户'};
   const categoryFor=item=>{
     const operation=String(item.Operation||'');

@@ -1,12 +1,18 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestYAMLEndpointsRejectOversizedDocuments(t *testing.T) {
@@ -237,10 +243,16 @@ func TestCompactConfigInventoryKeepsCountsWithoutValues(t *testing.T) {
 	if len(configMaps) != 2 || len(secrets) != 2 {
 		t.Fatalf("unexpected item counts: configmaps=%d secrets=%d", len(configMaps), len(secrets))
 	}
+	type configMetadata struct {
+		Namespace         string `json:"namespace"`
+		Name              string `json:"name"`
+		CreationTimestamp string `json:"creationTimestamp"`
+		Age               string `json:"age"`
+	}
 	var configMap struct {
-		Metadata  struct{ Namespace, Name string } `json:"metadata"`
-		DataCount int                              `json:"dataCount"`
-		Data      map[string]string                `json:"data"`
+		Metadata  configMetadata    `json:"metadata"`
+		DataCount int               `json:"dataCount"`
+		Data      map[string]string `json:"data"`
 	}
 	if err = json.Unmarshal(configMaps[0], &configMap); err != nil {
 		t.Fatalf("decode ConfigMap inventory: %v", err)
@@ -248,17 +260,26 @@ func TestCompactConfigInventoryKeepsCountsWithoutValues(t *testing.T) {
 	if configMap.Metadata.Namespace != "default" || configMap.Metadata.Name != "app-config" || configMap.DataCount != 3 || configMap.Data != nil {
 		t.Fatalf("unexpected ConfigMap inventory: %+v", configMap)
 	}
+	if created, err := time.Parse(time.RFC3339, configMap.Metadata.CreationTimestamp); err != nil || time.Since(created) < 19*24*time.Hour {
+		t.Fatalf("ConfigMap creationTimestamp missing or wrong: %q (%v)", configMap.Metadata.CreationTimestamp, err)
+	}
+	if configMap.Metadata.Age != "20d" {
+		t.Fatalf("ConfigMap age not preserved: %q", configMap.Metadata.Age)
+	}
 	var secret struct {
-		Metadata  struct{ Namespace, Name string } `json:"metadata"`
-		Type      string                           `json:"type"`
-		DataCount int                              `json:"dataCount"`
-		Data      map[string]string                `json:"data"`
+		Metadata  configMetadata    `json:"metadata"`
+		Type      string            `json:"type"`
+		DataCount int               `json:"dataCount"`
+		Data      map[string]string `json:"data"`
 	}
 	if err = json.Unmarshal(secrets[0], &secret); err != nil {
 		t.Fatalf("decode Secret inventory: %v", err)
 	}
 	if secret.Metadata.Name != "registry-creds" || secret.Type != "kubernetes.io/dockerconfigjson" || secret.DataCount != 1 || secret.Data != nil {
 		t.Fatalf("unexpected Secret inventory: %+v", secret)
+	}
+	if created, err := time.Parse(time.RFC3339, secret.Metadata.CreationTimestamp); err != nil || time.Since(created) < 47*time.Hour {
+		t.Fatalf("Secret creationTimestamp missing or wrong: %q (%v)", secret.Metadata.CreationTimestamp, err)
 	}
 	var secretKeys map[string]json.RawMessage
 	if err = json.Unmarshal(secrets[0], &secretKeys); err != nil {
@@ -288,5 +309,145 @@ func TestSummaryCommandErrorDetailFallsBackToProcessError(t *testing.T) {
 	}
 	if got := summaryCommandErrorDetail(err, " api server unavailable \n"); got != "api server unavailable" {
 		t.Fatalf("expected stderr to win, got %q", got)
+	}
+}
+
+func TestKubectlAgeToTimestamp(t *testing.T) {
+	now := time.Date(2026, 12, 10, 16, 0, 0, 0, time.UTC)
+	for _, test := range []struct {
+		age  string
+		want time.Time
+	}{
+		{"30s", now.Add(-30 * time.Second)},
+		{"5m", now.Add(-5 * time.Minute)},
+		{"1h", now.Add(-time.Hour)},
+		{"20d", now.Add(-20 * 24 * time.Hour)},
+		{"2d3h", now.Add(-(2*24 + 3) * time.Hour)},
+		{"1y", now.Add(-365 * 24 * time.Hour)},
+	} {
+		got, ok := kubectlAgeToTimestamp(test.age, now)
+		if !ok || got != test.want.Format(time.RFC3339) {
+			t.Errorf("age %q => %q (%v), want %s", test.age, got, ok, test.want.Format(time.RFC3339))
+		}
+	}
+	for _, invalid := range []string{"", "<unknown>", "<invalid>", "abc", "20dx"} {
+		if _, ok := kubectlAgeToTimestamp(invalid, now); ok {
+			t.Errorf("age %q should be rejected", invalid)
+		}
+	}
+}
+
+func TestStaticAssetCachingAndCompression(t *testing.T) {
+	root := t.TempDir()
+	previous := staticRoot
+	staticRoot = root
+	defer func() { staticRoot = previous }()
+
+	index := "<!doctype html><html><body>" + strings.Repeat("kubemanager ", 200) + "</body></html>"
+	script := strings.Repeat("window.kubemanager = true;\n", 200)
+	image := strings.Repeat("binary", 300)
+	for name, content := range map[string]string{
+		"index.html":                 index,
+		"audit-filter-inline-v84.js": script,
+		"default-bg-v79.jpg":         image,
+	} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+
+	// Plain request: strong ETag, immutable caching for versioned assets.
+	request := httptest.NewRequest(http.MethodGet, "/audit-filter-inline-v84.js", nil)
+	recorder := httptest.NewRecorder()
+	static(recorder, request)
+	response := recorder.Result()
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200, got %d", response.StatusCode)
+	}
+	etag := response.Header.Get("ETag")
+	if etag == "" || !strings.Contains(response.Header.Get("Cache-Control"), "immutable") {
+		t.Fatalf("missing ETag or immutable cache header: %v", response.Header)
+	}
+	if response.Header.Get("Content-Encoding") != "" {
+		t.Fatal("gzip must not be used without Accept-Encoding")
+	}
+	if recorder.Body.String() != script {
+		t.Fatal("uncompressed body mismatch")
+	}
+
+	// Conditional request returns 304 with no body.
+	request = httptest.NewRequest(http.MethodGet, "/audit-filter-inline-v84.js", nil)
+	request.Header.Set("If-None-Match", "W/"+etag)
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if recorder.Code != http.StatusNotModified || recorder.Body.Len() != 0 {
+		t.Fatalf("expected empty 304, got %d with %d bytes", recorder.Code, recorder.Body.Len())
+	}
+
+	// gzip variant is served, cached and byte-identical after decompression.
+	request = httptest.NewRequest(http.MethodGet, "/audit-filter-inline-v84.js", nil)
+	request.Header.Set("Accept-Encoding", "gzip, deflate")
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	response = recorder.Result()
+	if response.Header.Get("Content-Encoding") != "gzip" || response.Header.Get("Vary") != "Accept-Encoding" {
+		t.Fatalf("missing gzip headers: %v", response.Header)
+	}
+	reader, err := gzip.NewReader(bytes.NewReader(recorder.Body.Bytes()))
+	if err != nil {
+		t.Fatalf("open gzip body: %v", err)
+	}
+	decoded, err := io.ReadAll(reader)
+	if err != nil || string(decoded) != script {
+		t.Fatalf("gzip body mismatch: %v", err)
+	}
+	_ = reader.Close()
+
+	// gzip;q=0 must be honoured.
+	request = httptest.NewRequest(http.MethodGet, "/audit-filter-inline-v84.js", nil)
+	request.Header.Set("Accept-Encoding", "gzip;q=0")
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if recorder.Header().Get("Content-Encoding") != "" || recorder.Body.String() != script {
+		t.Fatal("gzip;q=0 was ignored")
+	}
+
+	// The HTML entry point must stay revalidatable.
+	request = httptest.NewRequest(http.MethodGet, "/index.html", nil)
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if !strings.Contains(recorder.Header().Get("Cache-Control"), "no-cache") {
+		t.Fatalf("index.html must not be cached aggressively: %q", recorder.Header().Get("Cache-Control"))
+	}
+
+	// Unknown SPA paths fall back to index.html with the right headers.
+	request = httptest.NewRequest(http.MethodGet, "/some/spa/route", nil)
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if recorder.Code != http.StatusOK || recorder.Body.String() != index {
+		t.Fatalf("SPA fallback failed: %d", recorder.Code)
+	}
+	if contentType := recorder.Header().Get("Content-Type"); !strings.HasPrefix(contentType, "text/html") {
+		t.Fatalf("SPA fallback content type is %q", contentType)
+	}
+
+	// Binary assets are never gzipped but are still cached by version.
+	request = httptest.NewRequest(http.MethodGet, "/default-bg-v79.jpg", nil)
+	request.Header.Set("Accept-Encoding", "gzip")
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if recorder.Header().Get("Content-Encoding") != "" || recorder.Body.String() != image {
+		t.Fatal("binary asset should not be gzipped")
+	}
+	if !strings.Contains(recorder.Header().Get("Cache-Control"), "immutable") {
+		t.Fatal("versioned background should be immutable")
+	}
+
+	// HEAD responses carry headers but no body.
+	request = httptest.NewRequest(http.MethodHead, "/audit-filter-inline-v84.js", nil)
+	recorder = httptest.NewRecorder()
+	static(recorder, request)
+	if recorder.Code != http.StatusOK || recorder.Body.Len() != 0 {
+		t.Fatalf("expected empty HEAD 200, got %d with %d bytes", recorder.Code, recorder.Body.Len())
 	}
 }

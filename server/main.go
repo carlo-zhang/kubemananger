@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/rand"
 	"crypto/sha1"
@@ -32,8 +33,20 @@ import (
 
 var safe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/@+-]*$`)
 var safePath = regexp.MustCompile(`^/[a-zA-Z0-9][a-zA-Z0-9._/@+-]*$`)
+
+// versionedStatic matches incremental assets such as "audit-filter-inline-v84.js".
+// Their filenames change whenever the content changes, so they can be cached
+// aggressively; index.html and unversioned files must stay revalidatable.
+var versionedStatic = regexp.MustCompile(`-v[0-9]+\.[a-z0-9]+$`)
+var staticGzipCache sync.Map // key: path + etag -> gzipped bytes
+// staticRoot is a variable so tests can serve from a temporary directory.
+var staticRoot = "/app/web"
 var kubernetesMetadataName = regexp.MustCompile(`^[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?$`)
 var kubernetesDNSLabel = regexp.MustCompile(`^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$`)
+
+// kubectlAgeSegment matches one unit of a kubectl AGE column such as "20d" or
+// a compound value such as "2d3h". Units: s, m, h, d, y.
+var kubectlAgeSegment = regexp.MustCompile(`([0-9]+)([smhdy])`)
 
 const (
 	maxPortForwardSessions = 16
@@ -707,6 +720,73 @@ func (w *statusWriter) Flush() {
 		flusher.Flush()
 	}
 }
+func staticETag(b []byte) string {
+	sum := sha1.Sum(b)
+	return `"` + hex.EncodeToString(sum[:]) + `"`
+}
+
+func staticCacheControl(p string) string {
+	base := filepath.Base(p)
+	// The HTML entry point references every asset, so it must always be
+	// revalidated; otherwise a new deployment would keep serving old filenames.
+	if base == "index.html" {
+		return "no-cache, max-age=0, must-revalidate"
+	}
+	// Incremental assets carry a version suffix (-v84.js). Their name changes
+	// with their content, so they are safe to cache for a year.
+	if versionedStatic.MatchString(base) {
+		return "public, max-age=31536000, immutable"
+	}
+	return "public, max-age=600"
+}
+
+func staticETagMatches(header, etag string) bool {
+	for _, part := range strings.Split(header, ",") {
+		candidate := strings.TrimPrefix(strings.TrimSpace(part), "W/")
+		if candidate == etag || candidate == "*" {
+			return true
+		}
+	}
+	return false
+}
+
+func staticWantsGzip(r *http.Request) bool {
+	for _, part := range strings.Split(r.Header.Get("Accept-Encoding"), ",") {
+		fields := strings.Split(strings.TrimSpace(part), ";")
+		if !strings.EqualFold(strings.TrimSpace(fields[0]), "gzip") {
+			continue
+		}
+		for _, param := range fields[1:] {
+			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(param)), "q=0") &&
+				!strings.HasPrefix(strings.ToLower(strings.TrimSpace(param)), "q=0.") {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+func staticGzipAllowed(contentType string, size int) bool {
+	if size < 1024 {
+		return false
+	}
+	for _, prefix := range []string{"text/", "application/javascript", "application/json", "application/xml", "image/svg+xml"} {
+		if strings.HasPrefix(contentType, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+func staticGzipBytes(b []byte) []byte {
+	var buf bytes.Buffer
+	writer := gzip.NewWriter(&buf)
+	_, _ = writer.Write(b)
+	_ = writer.Close()
+	return buf.Bytes()
+}
+
 func static(w http.ResponseWriter, r *http.Request) {
 	p := strings.TrimPrefix(filepath.Clean(r.URL.Path), "/")
 	if p == "." || p == "" {
@@ -716,18 +796,45 @@ func static(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	b, e := os.ReadFile(filepath.Join("/app/web", p))
+	b, e := os.ReadFile(filepath.Join(staticRoot, p))
 	if e != nil {
-		b, e = os.ReadFile("/app/web/index.html")
+		// SPA fallback: unknown paths still serve the entry point, and the
+		// response headers must describe index.html rather than the bogus path.
+		p = "index.html"
+		b, e = os.ReadFile(filepath.Join(staticRoot, p))
 	}
 	if e != nil {
 		http.NotFound(w, r)
 		return
 	}
-	if t := mime.TypeByExtension(filepath.Ext(p)); t != "" {
-		w.Header().Set("Content-Type", t)
+	contentType := mime.TypeByExtension(filepath.Ext(p))
+	if contentType != "" {
+		w.Header().Set("Content-Type", contentType)
 	}
-	w.Write(b)
+	etag := staticETag(b)
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", staticCacheControl(p))
+	if staticETagMatches(r.Header.Get("If-None-Match"), etag) {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	body := b
+	if staticGzipAllowed(contentType, len(b)) && staticWantsGzip(r) {
+		key := p + "|" + etag
+		cached, ok := staticGzipCache.Load(key)
+		if !ok {
+			cached = staticGzipBytes(b)
+			staticGzipCache.Store(key, cached)
+		}
+		body = cached.([]byte)
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Header().Set("Vary", "Accept-Encoding")
+	}
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	if r.Method == http.MethodHead {
+		return
+	}
+	_, _ = w.Write(body)
 }
 func run(name string, args []string, stdin []byte) commandResult {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -900,11 +1007,55 @@ func summaryCommandErrorDetail(err error, stderr string) string {
 	return detail
 }
 
+// kubectlAgeToTimestamp converts the AGE column printed by kubectl's default
+// table output into an RFC3339 creation timestamp. The AGE value is rounded by
+// kubectl (e.g. "20d"), so the result is an approximation with day precision
+// for older objects. Keeping the default table output is intentional: it asks
+// the API server for a Table response and never transfers ConfigMap/Secret
+// values into this process.
+func kubectlAgeToTimestamp(age string, now time.Time) (string, bool) {
+	age = strings.TrimSpace(age)
+	if age == "" || age == "<unknown>" || age == "<invalid>" {
+		return "", false
+	}
+	matches := kubectlAgeSegment.FindAllStringSubmatch(age, -1)
+	if len(matches) == 0 {
+		return "", false
+	}
+	rebuilt := ""
+	var total time.Duration
+	for _, match := range matches {
+		value, err := strconv.ParseInt(match[1], 10, 64)
+		if err != nil {
+			return "", false
+		}
+		rebuilt += match[0]
+		switch match[2] {
+		case "s":
+			total += time.Duration(value) * time.Second
+		case "m":
+			total += time.Duration(value) * time.Minute
+		case "h":
+			total += time.Duration(value) * time.Hour
+		case "d":
+			total += time.Duration(value) * 24 * time.Hour
+		case "y":
+			total += time.Duration(value) * 365 * 24 * time.Hour
+		}
+	}
+	// Reject partially parsed garbage such as "20dx".
+	if rebuilt != age || total <= 0 {
+		return "", false
+	}
+	return now.UTC().Add(-total).Truncate(time.Second).Format(time.RFC3339), true
+}
+
 func compactConfigInventory(output []byte, kind string) ([]json.RawMessage, error) {
 	if kind != "ConfigMap" && kind != "Secret" {
 		return nil, fmt.Errorf("不支持的配置清单类型: %s", kind)
 	}
 	items := []json.RawMessage{}
+	now := time.Now()
 	for _, line := range strings.Split(strings.TrimSpace(string(output)), "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
@@ -918,23 +1069,32 @@ func compactConfigInventory(output []byte, kind string) ([]json.RawMessage, erro
 			return nil, fmt.Errorf("%s 紧凑清单字段数量无效: %d", kind, len(fields))
 		}
 		countIndex := 2
+		ageIndex := 3
+		metadata := map[string]any{
+			"namespace": fields[0],
+			"name":      fields[1],
+		}
 		object := map[string]any{
 			"apiVersion": "v1",
 			"kind":       kind,
-			"metadata": map[string]any{
-				"namespace": fields[0],
-				"name":      fields[1],
-			},
+			"metadata":   metadata,
 		}
 		if kind == "Secret" {
 			object["type"] = fields[2]
 			countIndex = 3
+			ageIndex = 4
 		}
 		count, err := strconv.Atoi(fields[countIndex])
 		if err != nil || count < 0 || count > 100000 {
 			return nil, fmt.Errorf("%s %s/%s 的数据项数量无效", kind, fields[0], fields[1])
 		}
 		object["dataCount"] = count
+		if len(fields) > ageIndex {
+			if created, ok := kubectlAgeToTimestamp(fields[ageIndex], now); ok {
+				metadata["creationTimestamp"] = created
+				metadata["age"] = fields[ageIndex]
+			}
+		}
 		encoded, err := json.Marshal(object)
 		if err != nil {
 			return nil, err

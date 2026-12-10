@@ -2,8 +2,8 @@
 
 Two self-contained offline bundles are published for each release:
 
-- `chart-syner-v0.0.4-amd64.tar.gz` for `linux/amd64` nodes
-- `chart-syner-v0.0.4-arm64.tar.gz` for `linux/arm64` nodes
+- `chart-syner-v0.0.5-amd64.tar.gz` for `linux/amd64` nodes
+- `chart-syner-v0.0.5-arm64.tar.gz` for `linux/arm64` nodes
 
 Each bundle contains the kubemanager Helm chart and the images needed by
 either built-in database choice for **one** architecture: kubemanager,
@@ -18,16 +18,16 @@ Run after publishing the multi-platform kubemanager image:
 
 ```sh
 scripts/build-chart-syner.sh \
-  --version 0.0.4 \
+  --version 0.0.5 \
   --chart-dir charts/kubemanager \
   --output-dir dist \
-  --app-image ghcr.io/carlo-zhang/kubemananger:0.0.4 \
+  --app-image ghcr.io/carlo-zhang/kubemananger:0.0.5 \
   --postgres-image postgres:16-alpine \
   --mysql-image mysql:8.4
 ```
 
-This produces `dist/chart-syner-v0.0.4-amd64.tar.gz` and
-`dist/chart-syner-v0.0.4-arm64.tar.gz`. To build only one architecture, pass
+This produces `dist/chart-syner-v0.0.5-amd64.tar.gz` and
+`dist/chart-syner-v0.0.5-arm64.tar.gz`. To build only one architecture, pass
 `--architecture amd64` or `--architecture arm64`.
 
 The script needs Python 3, Helm 3, Docker and a Docker daemon supporting
@@ -39,8 +39,8 @@ existing output so an earlier bundle is not silently replaced.
 Each bundle has this layout (`<arch>` is `amd64` or `arm64`):
 
 ```text
-chart-syner-v0.0.4-<arch>/
-  charts/kubemanager-0.0.4.tgz
+chart-syner-v0.0.5-<arch>/
+  charts/kubemanager-0.0.5.tgz
   images/{kubemanager,postgres,mysql}.tar.gz
   MANIFEST.json
   SHA256SUMS
@@ -56,8 +56,8 @@ Unpack and verify the bundle for your node's architecture on the receiving
 machine:
 
 ```sh
-tar -xzf chart-syner-v0.0.4-amd64.tar.gz   # or -arm64.tar.gz
-cd chart-syner-v0.0.4-amd64                 # or -arm64
+tar -xzf chart-syner-v0.0.5-amd64.tar.gz   # or -arm64.tar.gz
+cd chart-syner-v0.0.5-amd64                 # or -arm64
 sha256sum -c SHA256SUMS
 ```
 
@@ -87,7 +87,7 @@ reference Kubernetes Secrets as described in the chart's README. Install the
 packaged chart from the bundle using the included image tags:
 
 ```sh
-helm upgrade --install kubemanager charts/kubemanager-0.0.4.tgz \
+helm upgrade --install kubemanager charts/kubemanager-0.0.5.tgz \
   --namespace kubemanager-system --create-namespace \
   -f values-private.yaml
 ```

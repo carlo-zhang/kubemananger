@@ -2,8 +2,8 @@ apiVersion: v2
 name: kubemanager
 description: Kubernetes management platform with optional PostgreSQL or MySQL
 type: application
-version: 0.0.4
-appVersion: "0.0.4"
+version: 0.0.5
+appVersion: "0.0.5"
 home: https://github.com/carlo-zhang/kubemananger
 sources:
   - https://github.com/carlo-zhang/kubemananger

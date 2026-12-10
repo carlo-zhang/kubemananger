@@ -325,6 +325,11 @@
     return overlay;
   }
 
+  // A 401 during the first paint is not an expired session: /api/auth/me has
+  // not answered yet and no platform session ever existed. Suppress the
+  // misleading "登录已失效" error until a real session has been established.
+  let platformSessionEverEstablished = false;
+
   function showLogin(message = '') {
     const overlay = authOverlay(), error = overlay.querySelector('#platformLoginError');
     overlay.classList.remove('hidden');
@@ -373,6 +378,10 @@
 
   function lockPlatformSession(message) {
     const username = window.kubemanagerCurrentUser?.username || '';
+    // Once the session is torn down, further 401s (parallel requests, or a
+    // deliberate logout) are no longer "expired sessions" and must not keep
+    // re-showing the red banner.
+    platformSessionEverEstablished = false;
     clearSensitivePlatformState();
     const overlay = authOverlay();
     if (username) overlay.querySelector('#platformLoginUsername').value = username;
@@ -421,6 +430,7 @@
       error.classList.add('hidden');
     }
     window.kubemanagerCurrentUser = user;
+    platformSessionEverEstablished = true;
     document.body.dataset.platformRole = user?.role || 'viewer';
     if (user?.mustChangePassword) {
       renderPlatformSession(user);
@@ -570,7 +580,12 @@
       }
       await establishPlatformSession(result.user, {restoring:true});
     } catch (cause) {
-      if (!document.querySelector('.platform-login-overlay:not(.hidden)')) lockPlatformSession(cause.message);
+      // Network failures on a cold start are not session expirations either.
+      // Keep the login form clean instead of showing a red error banner.
+      if (!platformSessionEverEstablished) {
+        clearSensitivePlatformState();
+        showLogin();
+      } else if (!document.querySelector('.platform-login-overlay:not(.hidden)')) lockPlatformSession(cause.message);
       else showLogin(cause.message);
     } finally {
       button.disabled = false;
@@ -579,6 +594,7 @@
   }
 
   window.addEventListener('kubemanager:authrequired', () => {
+    if (!platformSessionEverEstablished && !window.kubemanagerCurrentUser) return;
     lockPlatformSession('登录已失效，请重新登录');
   });
 

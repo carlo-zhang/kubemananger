@@ -1,3 +1,57 @@
+# v0.0.5 Release Notes
+
+本版本把 v0.0.4 发布后累积在 `main` 上的改动统一打包发布：Chart / 镜像 / 文档 / 构建脚本版本同步升级到 `0.0.5`，源码与前端资源提交并推送到 `main` 后打 `v0.0.5` tag，由 GitHub Actions 完成云端构建与发布。v0.0.4 Release 及其资产保持原样，未删除、未覆盖。
+
+## 性能：登录页刷新 / 首屏加载
+
+- 重写 `server/main.go` 的 `static()`：为静态资源生成内容 SHA1 `ETag`，命中 `If-None-Match` 直接返回 `304 Not Modified`；对文本类且不小于 1KB 的资源按 `Accept-Encoding` 提供 gzip（尊重 `q=0`、带 `Vary: Accept-Encoding`、压缩结果缓存），并支持 `HEAD`。
+- 分级缓存：`index.html` 使用 `no-cache` 保证更新可见；`-vNN.js/css/jpg` 这类内容变即改名的版本化资源使用 `max-age=31536000, immutable`；其余未版本化资源 600 秒。SPA fallback 的 `Content-Type` 同步修正。
+- **刻意没有**给 `index.html` 里的 92 个脚本批量加 `defer` / `async`：大量增量脚本依赖按顺序覆盖全局变量（`module`、`renderConfigRows` 等），改加载方式会破坏覆盖链。收益改由后端缓存与压缩获得。
+
+## 审计
+
+- 补齐用户组操作的审计映射：`/api/platform-groups` 的 POST / PUT / PATCH / DELETE 分别记录为 `platform-group.create` / `update` / `delete`，其余为 `manage`；审计详情资源类型固定为 `PlatformUserGroup`，更新/删除时优先取 query 中的 `id` 作为资源名。
+- 前端补上对应的中文操作标签与 `platformusergroup → 用户组` 资源类型标签，解决「绑定用户组 / 权限 / 更新用户组 没有被审计」及详情显示英文的问题。
+- 审计页「筛选条件」由折叠浮层改为**平铺工具栏**，与其他模块一致：新增 `audit-filter-inline-v84.css/js`，用纯 CSS 把 `<details>` 转成 inline flex-wrap 布局，配套脚本用 busy guard 保持展开状态，不引入新的 MutationObserver 死循环。
+
+## 界面一致性
+
+- **事件中心类型重复**：把独立的「类型」下拉合并进检索控件，删掉后面的第二个类型下拉；检索框改用 `workload-combined-search` 类名，阻止全局组合检索再注入一份「类型」。选择类型后仍可继续输入关键字做模糊检索，两者按 AND 生效。
+- **工具栏统一**：新增 `ui-consistency-v85.css`，计数信息留在左侧，「刷新 / 清空 / 新建」按固定顺序一起靠右；用户组、身份提供商、事件中心等页面统一。
+- **配置映射行操作**：「管理」文字按钮改为 30×28 的三点 ⋮ 触发器，保留原有下拉交互，与命名空间等模块一致。
+- **Secret 详情数据项**：由同一行网格改为上下逻辑（键在上、值在下），眼睛与复制按钮固定在行最右侧并垂直居中，补齐深色主题下的按钮配色。
+
+## 数据与登录
+
+- **创建时间列显示 `—`**：`compactConfigInventory()` 现在把 kubectl 默认 Table 输出的 AGE 列反推为 `metadata.creationTimestamp`（RFC3339），同时保留 `metadata.age`。仍使用原来的 Table 查询，不会把 ConfigMap / Secret 的值读进服务端进程。
+- **首次打开登录页误报红框**：`platform-users-v58.js` 增加「会话曾建立」标志。从未登录成功时的首屏 401 / 网络错误不再显示「登录已失效，请重新登录」；真实会话过期仍正常提示，主动退出或已弹出失效提示后标志复位，避免并发 401 重复弹框。
+
+## 校验状态
+
+- `go test ./server/...` 通过，新增 `TestStaticAssetCachingAndCompression`、`TestKubectlAgeToTimestamp` 及用户组审计映射用例。
+- 改动的 6 个 JS 全部通过 `node --check`；新增 CSS 括号配对通过；`index.html` 共 165 个资源引用零缺失（72 CSS / 92 JS）。
+- 用无头 Chrome 生成浅色 / 深色最小测试页截图，确认工具栏靠右、三点菜单、Secret 上下布局、事件组合检索均无重叠错位。
+
+## 改动文件清单（9 修改 + 3 新增）
+
+修改：`server/main.go`、`server/main_test.go`、`server/audit.go`、`server/audit_test.go`、`dist/index.html`、`dist/audit-persistence-v60.js`、`dist/events-v32.js`、`dist/resource-consistency-v56.js`、`dist/platform-users-v58.js`
+
+新增：`dist/audit-filter-inline-v84.css`、`dist/audit-filter-inline-v84.js`、`dist/ui-consistency-v85.css`
+
+版本同步：`charts/kubemanager/Chart.yaml`、`charts/kubemanager/values.yaml`、`charts/kubemanager/README.md`、`charts/kubemanager/templates/_helpers.tpl`、`docs/chart-syner.md`、`scripts/build_chart_syner.py`、`README.md`、`RELEASE_NOTES.md`
+
+## 已知取舍
+
+创建时间由 kubectl 的 AGE 列反推，旧对象只有**天级精度**（例如 `20d` 显示为 20 天前的当前时刻）。若要精确到秒，需改用 `custom-columns` / `go-template` 查询，这会把 Secret 值传进 kubectl 客户端进程，改变原代码刻意设置的安全边界；本次未擅自调整，待确认后再决定。
+
+## 升级说明
+
+- 应用镜像为 `ghcr.io/carlo-zhang/kubemananger:0.0.5`，OCI Chart 版本同为 `0.0.5`。
+- 离线包为 `chart-syner-v0.0.5-amd64.tar.gz` 与 `chart-syner-v0.0.5-arm64.tar.gz`，按节点架构分别导入。
+- 本版本无数据库结构变更，也无破坏性配置变更。
+
+---
+
 # v0.0.4 Release Notes
 
 本版本源码与前端资源已提交并推送到 `main`。Chart / 文档 / 构建脚本版本已同步升级到 `0.0.4`。
