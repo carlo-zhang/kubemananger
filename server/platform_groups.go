@@ -18,15 +18,17 @@ type platformGroupSummary struct {
 }
 
 type platformGroup struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Description string   `json:"description,omitempty"`
-	RoleID      string   `json:"roleId"`
-	RoleName    string   `json:"roleName,omitempty"`
-	BaseRole    string   `json:"baseRole,omitempty"`
-	UserIDs     []string `json:"userIds"`
-	CreatedAt   string   `json:"createdAt,omitempty"`
-	UpdatedAt   string   `json:"updatedAt,omitempty"`
+	ID           string                     `json:"id"`
+	Name         string                     `json:"name"`
+	Description  string                     `json:"description,omitempty"`
+	RoleID       string                     `json:"roleId"`
+	RoleName     string                     `json:"roleName,omitempty"`
+	BaseRole     string                     `json:"baseRole,omitempty"`
+	UserIDs      []string                   `json:"userIds"`
+	Permissions  []groupNamespacePermission `json:"permissions,omitempty"`
+	RBACBindings []groupRBACBinding         `json:"rbacBindings,omitempty"`
+	CreatedAt    string                     `json:"createdAt,omitempty"`
+	UpdatedAt    string                     `json:"updatedAt,omitempty"`
 }
 
 func migratePlatformGroups(ctx context.Context) error {
@@ -71,6 +73,38 @@ func loadIdentityGroups(ctx context.Context, userID string) ([]platformGroupSumm
 	return items, rows.Err()
 }
 
+// mergeNamespacePermissions unions existing (user-owned) permissions with
+// inherited group permissions. For the same cluster/namespace scope the higher
+// access level wins, so a group never silently downgrades a user's own grant.
+func mergeNamespacePermissions(existing, inherited []namespacePermission) []namespacePermission {
+	level := map[string]int{"viewer": 1, "editor": 2}
+	byScope := map[string]namespacePermission{}
+	order := []string{}
+	add := func(item namespacePermission) {
+		key := item.ClusterID + "\x00" + item.Namespace
+		if current, ok := byScope[key]; ok {
+			if level[item.Access] > level[current.Access] {
+				current.Access = item.Access
+				byScope[key] = current
+			}
+			return
+		}
+		byScope[key] = item
+		order = append(order, key)
+	}
+	for _, item := range existing {
+		add(item)
+	}
+	for _, item := range inherited {
+		add(namespacePermission{ID: item.ID, ClusterID: item.ClusterID, Namespace: item.Namespace, Access: item.Access})
+	}
+	merged := make([]namespacePermission, 0, len(order))
+	for _, key := range order {
+		merged = append(merged, byScope[key])
+	}
+	return merged
+}
+
 func applyGroupRoleInheritance(ctx context.Context, identity *platformIdentity) error {
 	groups, err := loadIdentityGroups(ctx, identity.ID)
 	if err != nil {
@@ -92,6 +126,18 @@ func applyGroupRoleInheritance(ctx context.Context, identity *platformIdentity) 
 		for _, module := range role.Modules {
 			modules[module] = struct{}{}
 		}
+		// Merge the group's namespace authorisations into the identity. The
+		// result is a union with the highest access level winning per scope,
+		// so members inherit every group's permissions alongside their own.
+		perms, permErr := loadGroupNamespacePermissions(ctx, group.ID)
+		if permErr != nil {
+			return permErr
+		}
+		inherited := make([]namespacePermission, 0, len(perms))
+		for _, item := range perms {
+			inherited = append(inherited, namespacePermission{ID: item.ID, ClusterID: item.ClusterID, Namespace: item.Namespace, Access: item.Access})
+		}
+		identity.NamespacePermissions = mergeNamespacePermissions(identity.NamespacePermissions, inherited)
 	}
 	identity.PlatformModules = identity.PlatformModules[:0]
 	for _, module := range platformModuleCatalog {
@@ -129,6 +175,16 @@ func listPlatformGroups(ctx context.Context) ([]platformGroup, error) {
 			item.UserIDs = append(item.UserIDs, userID)
 		}
 		memberRows.Close()
+		if perms, permErr := loadGroupNamespacePermissions(ctx, item.ID); permErr != nil {
+			return nil, permErr
+		} else {
+			item.Permissions = perms
+		}
+		if rbac, rbacErr := loadGroupRBACBindings(ctx, item.ID); rbacErr != nil {
+			return nil, rbacErr
+		} else {
+			item.RBACBindings = rbac
+		}
 		items = append(items, item)
 	}
 	return items, rows.Err()
@@ -207,11 +263,14 @@ func platformGroupsAPI(w http.ResponseWriter, r *http.Request) {
 		if err == nil {
 			err = saveGroupMembers(r.Context(), tx, input.ID, input.UserIDs)
 		}
+		if err == nil {
+			err = saveGroupPermissions(r.Context(), tx, input.ID, groupPermissionInput{Permissions: input.Permissions, RBACBindings: input.RBACBindings})
+		}
 		if err != nil {
 			if tx != nil {
 				_ = tx.Rollback()
 			}
-			respond(w, 409, commandResult{Error: "用户组名称已存在或成员保存失败"})
+			respond(w, 409, commandResult{Error: "用户组名称已存在、成员或权限保存失败"})
 			return
 		}
 		_ = tx.Commit()
@@ -236,11 +295,14 @@ func platformGroupsAPI(w http.ResponseWriter, r *http.Request) {
 		if err == nil {
 			err = saveGroupMembers(r.Context(), tx, id, input.UserIDs)
 		}
+		if err == nil {
+			err = saveGroupPermissions(r.Context(), tx, id, groupPermissionInput{Permissions: input.Permissions, RBACBindings: input.RBACBindings})
+		}
 		if err != nil {
 			if tx != nil {
 				_ = tx.Rollback()
 			}
-			respond(w, 409, commandResult{Error: "用户组不存在、名称冲突或成员保存失败"})
+			respond(w, 409, commandResult{Error: "用户组不存在、名称冲突或成员权限保存失败"})
 			return
 		}
 		_ = tx.Commit()
@@ -251,6 +313,12 @@ func platformGroupsAPI(w http.ResponseWriter, r *http.Request) {
 		tx, err := platformDB.BeginTx(r.Context(), nil)
 		if err == nil {
 			_, err = tx.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_group_members WHERE group_id=?`), id)
+		}
+		if err == nil {
+			_, err = tx.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_group_permissions WHERE group_id=?`), id)
+		}
+		if err == nil {
+			_, err = tx.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_group_rbac_bindings WHERE group_id=?`), id)
 		}
 		if err == nil {
 			result, deleteErr := tx.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_groups WHERE id=?`), id)

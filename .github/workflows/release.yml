@@ -83,6 +83,8 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
+          build-args: |
+            VERSION=${{ needs.validate.outputs.version }}
           push: true
           tags: |
             ghcr.io/${{ github.repository }}:${{ needs.validate.outputs.version }}

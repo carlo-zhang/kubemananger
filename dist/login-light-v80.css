@@ -1,0 +1,6 @@
+/* v80: the login page is the default home page and is always shown in the
+   light composition from the 4K background. The old in-login theme switch is
+   retired; theme switching remains available in the application header. */
+.login-theme-toggle-v78 {
+  display: none !important;
+}

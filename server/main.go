@@ -53,6 +53,23 @@ type summaryCacheEntry struct {
 }
 
 var startedAt = time.Now()
+
+// buildVersion is injected at image build time via -ldflags
+// "-X main.buildVersion=<version>". The Docker build receives VERSION from the
+// release workflow, so the version shown in the UI always matches the image tag.
+var buildVersion = "dev"
+
+func displayVersion() string {
+	version := strings.TrimSpace(buildVersion)
+	if version == "" {
+		return "dev"
+	}
+	if strings.HasPrefix(version, "v") {
+		return version
+	}
+	return "v" + version
+}
+
 var auditLog struct {
 	sync.Mutex
 	Items []auditEntry
@@ -212,7 +229,7 @@ func systemInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	auditPolicy := currentAuditSettings()
-	respond(w, 200, map[string]any{"name": "kubemanager", "version": "v0.0.1", "goVersion": runtime.Version(), "architecture": runtime.GOARCH, "uptimeSeconds": int(time.Since(startedAt).Seconds()), "serviceAccount": "system:serviceaccount:kubemanager-system:kubemanager", "clusterRole": "cluster-admin", "namespace": "kubemanager-system", "auditStorage": auditStorageStatus(), "auditRetentionDays": auditPolicy.RetentionDays, "auditBackRetentionDays": auditPolicy.BackRetentionDays, "auditShellCommandAudit": auditPolicy.ShellCommandAudit, "authEnabled": true, "database": map[string]any{"driver": platformDatabaseDriver, "accessType": platformDatabaseAccess, "tlsMode": platformDatabaseTLSMode, "status": databaseStatus()}, "startedAt": startedAt.UTC().Format(time.RFC3339)})
+	respond(w, 200, map[string]any{"name": "kubemanager", "version": displayVersion(), "goVersion": runtime.Version(), "architecture": runtime.GOARCH, "uptimeSeconds": int(time.Since(startedAt).Seconds()), "serviceAccount": "system:serviceaccount:kubemanager-system:kubemanager", "clusterRole": "cluster-admin", "namespace": "kubemanager-system", "auditStorage": auditStorageStatus(), "auditRetentionDays": auditPolicy.RetentionDays, "auditBackRetentionDays": auditPolicy.BackRetentionDays, "auditShellCommandAudit": auditPolicy.ShellCommandAudit, "authEnabled": true, "database": map[string]any{"driver": platformDatabaseDriver, "accessType": platformDatabaseAccess, "tlsMode": platformDatabaseTLSMode, "status": databaseStatus()}, "startedAt": startedAt.UTC().Format(time.RFC3339)})
 }
 
 func auditEntries(w http.ResponseWriter, r *http.Request) {

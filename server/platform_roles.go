@@ -95,7 +95,10 @@ func migratePlatformRoles(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return migratePlatformGroups(ctx)
+	if err := migratePlatformGroups(ctx); err != nil {
+		return err
+	}
+	return migrateGroupPermissions(ctx)
 }
 
 func scanPlatformRole(scanner interface{ Scan(...any) error }) (platformRoleDefinition, error) {

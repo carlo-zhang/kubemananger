@@ -1,0 +1,62 @@
+/* v81: three-dot namespace row menu, consistent with node management menus. */
+.ns-row-menu { position: relative; display: inline-flex; align-items: center; }
+.ns-row-trigger {
+  min-width: 30px;
+  height: 28px;
+  border: 1px solid #cdd8e5;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #243c55;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ns-row-trigger:hover,
+.ns-row-menu.open .ns-row-trigger { background: #e8f1fa; border-color: #7ea8cc; }
+body:not(.light-theme) .ns-row-trigger {
+  background: #111f33;
+  border-color: #29425e;
+  color: #d7e6f7;
+}
+body:not(.light-theme) .ns-row-trigger:hover,
+body:not(.light-theme) .ns-row-menu.open .ns-row-trigger { background: #1b3050; border-color: #3d6185; }
+
+.ns-row-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 60;
+  display: none;
+  min-width: 156px;
+  padding: 5px;
+  border: 1px solid #cdd8e5;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 14px 40px #1d3a5c33;
+}
+.ns-row-menu.open .ns-row-popover { display: block; }
+body:not(.light-theme) .ns-row-popover {
+  background: #101d2f;
+  border-color: #29425e;
+  box-shadow: 0 14px 40px #0008;
+}
+.ns-row-popover button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #243c55;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ns-row-popover button:hover { background: #eef4fa; }
+body:not(.light-theme) .ns-row-popover button { color: #d7e6f7; }
+body:not(.light-theme) .ns-row-popover button:hover { background: #1a2c44; }
+.ns-row-popover button.danger { color: #b42318; }
+.ns-row-popover button.danger:hover { background: #fff0f0; }
+body:not(.light-theme) .ns-row-popover button.danger { color: #ff8a80; }
+body:not(.light-theme) .ns-row-popover button.danger:hover { background: #3a1f24; }

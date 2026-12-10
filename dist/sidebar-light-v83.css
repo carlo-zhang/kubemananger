@@ -1,0 +1,61 @@
+/* v83: sidebar readability in the light theme.
+   Base styles.css colours nav items for the dark theme (#7f8da6). In light
+   mode those greys stay too pale on the white sidebar; this layer gives every
+   nav state a proper dark ink and calms the expanded-group background. */
+.light-theme .sidebar {
+  background: #ffffff !important;
+  border-color: #dbe4ed !important;
+}
+
+/* Primary nav items and their icons */
+.light-theme .sidebar #nav > button,
+.light-theme .sidebar nav > button,
+.light-theme .sidebar .nav-group > button {
+  color: #33445b !important;
+  font-weight: 600;
+}
+.light-theme .sidebar #nav > button > span,
+.light-theme .sidebar nav > button > span,
+.light-theme .sidebar .nav-group > button > span {
+  color: #5b6f88 !important;
+}
+.light-theme .sidebar #nav > button:hover,
+.light-theme .sidebar nav > button:hover,
+.light-theme .sidebar .nav-group > button:hover {
+  background: #eef4f9 !important;
+  color: #1b3552 !important;
+}
+
+/* Expanded group: subtle neutral wash, not a coloured block */
+.light-theme .sidebar .nav-group.open {
+  background: #f5f8fb !important;
+  border-radius: 11px;
+}
+.light-theme .sidebar .nav-group.open > button.active {
+  background: transparent !important;
+  color: #126a79 !important;
+  box-shadow: inset 2px 0 #1aa0b4 !important;
+}
+
+/* Sub items */
+.light-theme .sidebar .nav-sub button {
+  color: #44556a !important;
+}
+.light-theme .sidebar .nav-sub button:hover {
+  color: #1b3552 !important;
+  background: #eef4f9 !important;
+}
+
+/* Cluster context card text */
+.light-theme .sidebar .cluster-context,
+.light-theme .sidebar .cluster-context b,
+.light-theme .sidebar-cluster-slot-v70 .cluster-context {
+  color: #24384f !important;
+}
+.light-theme .sidebar .cluster-context small,
+.light-theme .sidebar .cluster-switch-state-v73 {
+  color: #5b6f88 !important;
+}
+
+/* Brand subtitle */
+.light-theme .sidebar .brand span { color: #6b7e96 !important; }

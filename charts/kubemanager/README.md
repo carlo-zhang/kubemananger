@@ -1,6 +1,6 @@
 # kubemanager Helm chart
 
-Chart and application version: `0.0.3`. The same chart works on Linux AMD64 and
+Chart and application version: `0.0.4`. The same chart works on Linux AMD64 and
 ARM64 nodes when the selected images contain both architectures.
 
 Install this release in `kubemanager-system`. The current server stores managed
@@ -32,7 +32,7 @@ helm upgrade --install kubemanager ./charts/kubemanager \
   -f values-private.yaml
 ```
 
-The application image defaults to `ghcr.io/carlo-zhang/kubemananger:0.0.3`.
+The application image defaults to `ghcr.io/carlo-zhang/kubemananger:0.0.4`.
 Override `image.repository`, `image.tag`, and `image.pullPolicy` for a mirror or
 private registry. PostgreSQL defaults to `postgres:16-alpine`; override
 `database.image.repository`, `database.image.tag`, and

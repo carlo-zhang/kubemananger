@@ -1,0 +1,41 @@
+/* v81: prominent "operation context" block in the audit detail modal. */
+.audit-context-v81 {
+  margin: 0 0 13px;
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel) 82%, #000);
+}
+.audit-context-v81 h4 {
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .4px;
+}
+.light-theme .audit-context-v81 { background: #f8fafc; }
+.audit-context-v81 .audit-detail-lines b { font-size: 12px; }
+
+/* Fix: the global ".ok{background:var(--green)}" rule in styles.css is meant
+   for the little status dots, but the audit overview reuses class="ok" on a
+   <b>. Without this override the whole value becomes a solid green block
+   (especially unreadable in the light theme). Keep it text-only. */
+.audit-detail-overview b.ok,
+.audit-detail-overview b.error {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none !important;
+  padding: 0;
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+/* Legible on both themes: deep green on light, bright green on dark. */
+.light-theme .audit-detail-overview b.ok { color: #0e7a52; }
+.light-theme .audit-detail-overview b.error { color: #b42318; }
+body:not(.light-theme) .audit-detail-overview b.ok { color: #62d9aa; }
+body:not(.light-theme) .audit-detail-overview b.error { color: #ff9fac; }

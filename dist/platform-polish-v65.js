@@ -26,8 +26,18 @@
     if (!grid || grid.querySelector('.about-project-card')) return;
     const card = document.createElement('article');
     card.className = 'panel about-project-card';
-    card.innerHTML = `<div class="panel-head"><div><h2>项目信息</h2><p>kubemanager</p></div><span class="badge info">v0.0.1</span></div><div class="project-identity">${githubIcon}<div><b>kubemanager</b><span>开源 Kubernetes 多集群管理平台</span></div></div><div class="detail-lines"><div><span>项目地址</span><b>${e(projectURL)}</b></div><div><span>当前版本</span><b>v0.0.1</b></div><div><span>开源许可</span><b>Apache License 2.0</b></div></div><div class="management-actions"><a class="action-btn" href="${projectURL}" target="_blank" rel="noopener noreferrer">GitHub 项目</a></div>`;
+    card.innerHTML = `<div class="panel-head"><div><h2>项目信息</h2><p>kubemanager</p></div><span class="badge info" data-project-version>…</span></div><div class="project-identity">${githubIcon}<div><b>kubemanager</b><span>开源 Kubernetes 多集群管理平台</span></div></div><div class="detail-lines"><div><span>项目地址</span><b>${e(projectURL)}</b></div><div><span>当前版本</span><b data-project-version>…</b></div><div><span>开源许可</span><b>Apache License 2.0</b></div></div><div class="management-actions"><a class="action-btn" href="${projectURL}" target="_blank" rel="noopener noreferrer">GitHub 项目</a></div>`;
     grid.append(card);
+    // The version comes from /api/system, which is injected at image build
+    // time, so the card always matches the running image instead of a
+    // hard-coded release string.
+    if (typeof api === 'function') {
+      api('/api/system').then(info => {
+        const version = info && info.version ? String(info.version) : '';
+        if (!version) return;
+        card.querySelectorAll('[data-project-version]').forEach(node => { node.textContent = version; });
+      }).catch(() => {});
+    }
   }
 
   // The regular navigation now owns node operations only. Cluster connection

@@ -689,6 +689,23 @@ func sameOriginRequest(r *http.Request) bool {
 	return err == nil && strings.EqualFold(parsed.Host, r.Host)
 }
 
+// invalidatePlatformUserSessions drops every active session for a user except
+// the one attached to the current request. Keeping the current session avoids
+// logging out the administrator who is editing their own account, while other
+// sessions (and any changed role/password) still take effect immediately.
+func invalidatePlatformUserSessions(r *http.Request, userID string) {
+	currentHash := ""
+	if cookie, err := r.Cookie(platformSessionCookie); err == nil && cookie.Value != "" {
+		sum := sha256.Sum256([]byte(cookie.Value))
+		currentHash = hex.EncodeToString(sum[:])
+	}
+	if currentHash == "" {
+		platformDB.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_sessions WHERE user_id=?`), userID)
+		return
+	}
+	platformDB.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_sessions WHERE user_id=? AND token_hash<>?`), userID, currentHash)
+}
+
 func authenticateRequest(r *http.Request) (platformIdentity, error) {
 	if platformDB == nil {
 		return platformIdentity{}, errors.New("auth store unavailable")
@@ -850,8 +867,11 @@ func platformUsers(w http.ResponseWriter, r *http.Request) {
 			respond(w, 500, commandResult{Error: "用户更新失败"})
 			return
 		}
-		// Role, password, status and expiry changes take effect immediately.
-		platformDB.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_sessions WHERE user_id=?`), id)
+		// Role, password, status and expiry changes take effect immediately by
+		// invalidating the target user's sessions. Keep the session making this
+		// request, otherwise an admin editing their own account gets logged out
+		// on the very next call (loadPlatformUsers -> 401 -> authrequired).
+		invalidatePlatformUserSessions(r, id)
 		respond(w, 200, map[string]any{"ok": true})
 	case http.MethodDelete:
 		id := strings.TrimSpace(r.URL.Query().Get("id"))

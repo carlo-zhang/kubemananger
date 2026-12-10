@@ -1,3 +1,54 @@
+# v0.0.4 Release Notes
+
+本版本源码与前端资源已提交并推送到 `main`。Chart / 文档 / 构建脚本版本已同步升级到 `0.0.4`。
+**尚未打 `v0.0.4` tag、未触发云端构建**——tag 与发布属发布动作，待单独确认。
+
+本版本在 v0.0.3 基础上继续完善权限体系、界面一致性与兼容性，并修复若干功能问题。
+
+## 用户组权限
+
+- 用户组支持配置**集群 / 命名空间授权范围**（只读 / 可写）与 **RBAC 角色模板**，随组一起保存，用户组卡片显示授权数量。
+- 组成员登录时继承授权范围：与个人授权取并集，同一范围取较高权限（可写 > 只读）。
+- 后端新增 `group_permissions.go` 与两张表，`platform_groups.go` 负责读写与级联清理。
+- **注意**：RBAC 模板仅保存配置并回显，未展开为成员在 K8s 集群的真实 RoleBinding，界面已明确提示。
+
+## 功能修复
+
+- 修复编辑当前登录用户后被迫退出登录：更新用户时保留发起请求的会话，其他会话仍立即失效。
+- 版本号不再写死：构建时通过 `VERSION` 参数以 `-ldflags -X main.buildVersion` 注入，`/api/system` 返回真实版本，界面两处卡片随镜像 tag 变化。
+- 命名空间详情弹窗标签与注解拆分为独立编辑器，支持增删并一键保存；修复「正在读取命名空间策略…」常驻问题。
+- 命名空间列表「管理」按钮改为三点菜单（详情 / YAML / 删除）。
+- 审计详情新增「操作上下文」区块（源 IP、命名空间、目标集群、具体资源、详细操作、HTTP 请求）；修复浅色下「执行结果」变成绿色块的问题；应用筛选后面板保持展开。
+
+## 界面与兼容性
+
+- 登录页固定浅色画面，移除右上角主题切换按钮（应用内顶栏切换保留）。
+- 修复侧边栏浅色主题导航文字与图标过淡、展开分组背景不协调的问题。
+- 浏览器兼容：新增条件式回退样式，覆盖不支持 `dvh` / `color-mix()` / `:has()` 的浏览器（Chrome/Edge/Firefox 近 3 年、Safari 16+），现代浏览器不受影响。
+
+## 发布前需确认
+
+1. **RBAC 组绑定范围**：当前仅存配置、未真正下发到 K8s；如需组级自动下发 RoleBinding，需追加展开逻辑（涉及成员增删双向同步）。
+2. **数据库迁移**：新增两张表，升级时由启动迁移自动创建；无可回滚的降级脚本。
+3. **无头浏览器验证**：本轮受环境限制未能截图，改动通过语法检查、`go test` 与资源引用校验。
+4. **构建与发布**：确认后推送 `v0.0.4` tag，GitHub Actions 会校验 Chart 版本并生成双架构镜像、Chart 包与两个离线包。
+
+### 待合并文件清单（9 修改 + 14 新增）
+
+修改：`.github/workflows/release.yml`、`Dockerfile`、`RELEASE_NOTES.md`、`dist/index.html`、`dist/platform-polish-v65.js`、`server/auth.go`、`server/main.go`、`server/platform_groups.go`、`server/platform_roles.go`
+
+新增：
+- 后端：`server/group_permissions.go`
+- 登录页：`dist/login-light-v80.css`、`dist/login-light-v80.js`
+- 命名空间：`dist/namespace-detail-v81.css/js`、`dist/namespace-menu-v81.css/js`
+- 审计：`dist/audit-detail-v81.css/js`、`dist/audit-filter-v81.js`
+- 兼容与主题：`dist/browser-compat-v82.css`、`dist/sidebar-light-v83.css`
+- 用户组权限：`dist/group-permissions-v83.css/js`
+
+校验状态：全部 JS 通过 `node --check`；`go test ./server` 通过；`index.html` 共 161 个 css/js 引用无缺失；CSS 括号平衡。
+
+---
+
 # v0.0.3 Release Notes
 
 本版本在 v0.0.2 的基础上完成了一次完整的界面可读性改造，并把登录页（默认主页）换成全新的 4K 去水印背景图。镜像与 Chart 版本同步升级到 `0.0.3`。
@@ -30,7 +81,8 @@
 ## 升级说明
 
 - 应用镜像为 `ghcr.io/carlo-zhang/kubemananger:0.0.3`，OCI Chart 版本同为 `0.0.3`。
-- 本次仅提交源码与前端静态资源，**未打 `v0.0.3` 标签、未触发云端构建**；发布时推送 `v0.0.3` tag 或在 Actions 里手动 `workflow_dispatch` 并填 `0.0.3`，流水线会校验 Chart 版本并生成双架构镜像、Chart 包与两个离线包。
+- v0.0.3 已打 tag 并由 GitHub Actions 完成云端构建，Release 包含双架构镜像、Chart 包与两个离线包。
+- 本版本发布后新增的改动见上方 v0.0.4（待合并）。
 
 ---
 
