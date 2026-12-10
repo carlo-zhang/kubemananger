@@ -1,0 +1,80 @@
+/* v86 — Helm store readability and the user-group table view.
+   Follows the incremental-override pattern used by v60..v85: no new
+   MutationObservers, no changes to the data layer. */
+
+/* 1. Helm store filter bar ----------------------------------------------
+   Give the search field the main column instead of a cramped 220px slot,
+   and make every control readable in the light theme. */
+.resource-filterbar.helm-store-filter.helm-store-filter-v86 {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(150px, .3fr) minmax(88px, .15fr) auto;
+  align-items: end;
+  gap: 10px 12px;
+}
+.helm-store-filter-v86 > .resource-search { min-width: 0; width: 100%; }
+.helm-store-filter-v86 > .resource-search > div { height: 38px; }
+.helm-store-filter-v86 > .resource-search input { height: 36px; font-size: 13px; }
+.helm-store-filter-v86 > .resource-filter > select,
+.helm-store-filter-v86 > .clear-filters { height: 38px; min-height: 38px; }
+.helm-store-filter-v86 > .clear-filters { padding: 0 14px; align-self: end; }
+.helm-store-filter-v86 > .resource-search > span,
+.helm-store-filter-v86 > .resource-filter > span { font-size: 11px; }
+
+.light-theme .helm-store-filter-v86 { background: #fff !important; border-color: #d5e0eb !important; }
+.light-theme .helm-store-filter-v86 > .resource-search > span,
+.light-theme .helm-store-filter-v86 > .resource-filter > span { color: #5d6f85; }
+.light-theme .helm-store-filter-v86 > .resource-search > div { background: #fff !important; border-color: #cdd8e5 !important; }
+.light-theme .helm-store-filter-v86 > .resource-search input { color: #1c2b3e !important; background: transparent !important; }
+.light-theme .helm-store-filter-v86 > .resource-filter > select { background: #fff !important; border-color: #cdd8e5 !important; color: #1c2b3e !important; }
+.light-theme .helm-store-filter-v86 > .clear-filters { background: #f5f8fb; border-color: #ccd8e5; color: #42566e; }
+
+/* Chart cards, empty state and pager in light theme */
+.light-theme .helm-chart-copy p { color: #56697f; }
+.light-theme .helm-chart-meta span,
+.light-theme .helm-chart-keywords i { color: #4d6176; border-color: #d4dfeb; }
+.light-theme .helm-store-empty { color: #5a6b80; font-size: 13px; }
+.light-theme .helm-store-empty b { color: #213248; }
+.light-theme .helm-store-empty span { display: block; margin-top: 8px; color: #66788c; font-size: 12px; }
+.light-theme #helmStorePager { color: #5b6c80; }
+.light-theme #helmStorePager button { background: #f5f8fb; border-color: #ccd8e5; color: #42566e; }
+@media (max-width: 900px) {
+  .resource-filterbar.helm-store-filter.helm-store-filter-v86 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .helm-store-filter-v86 > .resource-search { grid-column: 1 / -1; }
+  .helm-store-filter-v86 > .clear-filters { justify-self: start; }
+}
+
+/* 2. User-group list as a table ------------------------------------------
+   Matches the platform-user / resource tables instead of a sparse card grid. */
+.table-wrap > table.platform-group-table-v86 { min-width: 720px !important; }
+.platform-group-table-v86 th:nth-child(1) { width: 27%; }
+.platform-group-table-v86 th:nth-child(2) { width: 20%; }
+.platform-group-table-v86 th:nth-child(3) { width: 23%; }
+.platform-group-table-v86 th:nth-child(4) { width: 20%; }
+.platform-group-table-v86 th:nth-child(5) { width: 10%; }
+.platform-group-table-v86 td { vertical-align: middle; }
+.platform-group-table-v86 td:last-child { text-align: right; }
+.platform-group-table-v86 td:last-child .row-actions,
+.platform-group-table-v86 td:last-child .platform-row-menu { justify-content: flex-end; margin-left: auto; }
+.platform-group-table-v86 .resource-name b { font-size: 12px; }
+.platform-group-table-v86 .resource-name span { margin-top: 4px; font-size: 10px; color: var(--muted); }
+.group-cell-v86 b { display: block; font-size: 12px; font-weight: 600; }
+.group-cell-v86 small { display: block; margin-top: 4px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.group-perm-cell { color: var(--muted); font-size: 11px; }
+.light-theme .platform-group-table-v86 .resource-name b,
+.light-theme .platform-group-table-v86 .group-cell-v86 b { color: #213248; }
+.light-theme .platform-group-table-v86 .resource-name span,
+.light-theme .platform-group-table-v86 .group-cell-v86 small,
+.light-theme .platform-group-table-v86 .group-perm-cell { color: #66758a; }
+body:not(.light-theme) .platform-group-table-v86 .resource-name b,
+body:not(.light-theme) .platform-group-table-v86 .group-cell-v86 b { color: #dce8f8; }
+body:not(.light-theme) .platform-group-table-v86 .group-perm-cell { color: #9fb2c9; }
+@media (max-width: 760px) { .table-wrap > table.platform-group-table-v86 { min-width: 640px !important; } }
+
+/* Helm 应用：读取失败 / 空列表诊断块（浅色下 .empty-state 原本无适配） */
+.helm-diagnostic-v87 { padding: 44px 24px !important; color: #a8bad0; font-size: 12px; line-height: 1.75; }
+.helm-diagnostic-v87 b { display: block; margin-bottom: 12px; color: #e4edf9; font-size: 15px; }
+.helm-diagnostic-v87 div { margin-top: 7px; }
+.helm-diagnostic-v87 div:last-child { max-width: 720px; margin-inline: auto; color: #9fb2c9; font-size: 11px; }
+.light-theme .helm-diagnostic-v87 { color: #4a5b70; }
+.light-theme .helm-diagnostic-v87 b { color: #213248; }
+.light-theme .helm-diagnostic-v87 div:last-child { color: #5a6b80; }

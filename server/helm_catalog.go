@@ -299,7 +299,7 @@ func helmCatalogValuesAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	args := append([]string{"show", "values", chart}, helmRepositoryCommandArgs(repository, version)...)
-	result := runForRequestTimeout(r, 90*time.Second, "helm", args, nil)
+	result := runHelmForRequest(r, 90*time.Second, args, nil)
 	if !result.OK {
 		respond(w, http.StatusBadGateway, result)
 		return
@@ -320,7 +320,7 @@ func helmCatalogRenderAPI(w http.ResponseWriter, r *http.Request) {
 		args = append(args, "--values", "-")
 		stdin = []byte(action.ValuesYAML)
 	}
-	result := runForRequestTimeout(r, 120*time.Second, "helm", args, stdin)
+	result := runHelmForRequest(r, 120*time.Second, args, stdin)
 	if !result.OK {
 		respond(w, http.StatusBadRequest, result)
 		return
@@ -355,7 +355,7 @@ func helmCatalogInstallAPI(w http.ResponseWriter, r *http.Request) {
 		args = append(args, "--values", "-")
 		stdin = []byte(action.ValuesYAML)
 	}
-	result := runForRequestTimeout(r, time.Duration(timeout+30)*time.Second, "helm", args, stdin)
+	result := runHelmForRequest(r, time.Duration(timeout+30)*time.Second, args, stdin)
 	if !result.OK {
 		respond(w, http.StatusBadRequest, result)
 		return

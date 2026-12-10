@@ -451,3 +451,54 @@ func TestStaticAssetCachingAndCompression(t *testing.T) {
 		t.Fatalf("expected empty HEAD 200, got %d with %d bytes", recorder.Code, recorder.Body.Len())
 	}
 }
+
+func TestRunForRequestSeparated(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/api/helm", nil)
+	stdout, stderr, err := runForRequestSeparated(request, 5*time.Second, "sh", []string{"-c", "printf '[]'; printf 'WARNING: kubeconfig' >&2"}, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if stdout != "[]" || stderr != "WARNING: kubeconfig" {
+		t.Fatalf("stdout/stderr not separated: %q / %q", stdout, stderr)
+	}
+}
+
+func TestRunForRequestSeparatedStdin(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/api/helm", nil)
+	stdout, stderr, err := runForRequestSeparated(request, 5*time.Second, "sh", []string{"-c", "cat; printf 'warn' >&2"}, []byte("payload-from-stdin"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if stdout != "payload-from-stdin" || stderr != "warn" {
+		t.Fatalf("stdin/stdout/stderr mismatch: %q / %q", stdout, stderr)
+	}
+}
+
+func TestHelmListPayload(t *testing.T) {
+	cases := []struct {
+		name        string
+		stdout      string
+		stderr      string
+		runErr      error
+		wantPayload string
+		wantDetail  bool
+	}{
+		{"empty list", "[]\n", "", nil, "[]", false},
+		{"release list", `[{"name":"demo","namespace":"default"}]`, "", nil, `[{"name":"demo","namespace":"default"}]`, false},
+		{"stderr warning does not corrupt json", "[]\n", "WARNING: Kubernetes configuration file is group-readable.\n", nil, "[]", false},
+		{"command failure surfaces helm error", "", "Error: Kubernetes cluster unreachable", fmt.Errorf("exit status 1"), "", true},
+		{"warning merged into stdout is rejected", "WARNING: insecure\n[]", "", nil, "", true},
+		{"non json output is rejected", "no releases found", "", nil, "", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			payload, detail := helmListPayload(tc.stdout, tc.stderr, tc.runErr)
+			if payload != tc.wantPayload {
+				t.Fatalf("payload = %q, want %q", payload, tc.wantPayload)
+			}
+			if (detail != "") != tc.wantDetail {
+				t.Fatalf("detail = %q, wantDetail %v", detail, tc.wantDetail)
+			}
+		})
+	}
+}

@@ -58,7 +58,7 @@ app.kubernetes.io/component: database
 
 {{- define "kubemanager.validate" -}}
 {{- if ne .Release.Namespace "kubemanager-system" -}}
-  {{- fail "kubemanager v0.0.5 must be installed in namespace kubemanager-system" -}}
+  {{- fail "kubemanager v0.0.6 must be installed in namespace kubemanager-system" -}}
 {{- end -}}
 {{- if not .Values.auth.existingSecret -}}
   {{- if lt (len (.Values.auth.adminPassword | default "")) 12 -}}

@@ -58,7 +58,7 @@ func helmReleaseRead(w http.ResponseWriter, r *http.Request) {
 	}
 
 	runStatus := func() commandResult {
-		return runForRequest(r, "helm", []string{"status", release, "-n", namespace, "--show-resources", "-o", "json"}, nil)
+		return runHelmForRequest(r, 30*time.Second, []string{"status", release, "-n", namespace, "--show-resources", "-o", "json"}, nil)
 	}
 	runValues := func(all bool) commandResult {
 		args := []string{"get", "values", release, "-n", namespace}
@@ -66,16 +66,16 @@ func helmReleaseRead(w http.ResponseWriter, r *http.Request) {
 			args = append(args, "--all")
 		}
 		args = append(args, "-o", "yaml")
-		return runForRequest(r, "helm", args, nil)
+		return runHelmForRequest(r, 30*time.Second, args, nil)
 	}
 	runManifest := func() commandResult {
-		return runForRequest(r, "helm", []string{"get", "manifest", release, "-n", namespace}, nil)
+		return runHelmForRequest(r, 30*time.Second, []string{"get", "manifest", release, "-n", namespace}, nil)
 	}
 	runNotes := func() commandResult {
-		return runForRequest(r, "helm", []string{"get", "notes", release, "-n", namespace}, nil)
+		return runHelmForRequest(r, 30*time.Second, []string{"get", "notes", release, "-n", namespace}, nil)
 	}
 	runHistory := func() commandResult {
-		return runForRequest(r, "helm", []string{"history", release, "-n", namespace, "-o", "json"}, nil)
+		return runHelmForRequest(r, 30*time.Second, []string{"history", release, "-n", namespace, "-o", "json"}, nil)
 	}
 	if action != "detail" {
 		var result commandResult
@@ -219,7 +219,7 @@ func helmReleaseMutate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := runForRequestTimeout(r, time.Duration(timeout+30)*time.Second, "helm", args, stdin)
+	result := runHelmForRequest(r, time.Duration(timeout+30)*time.Second, args, stdin)
 	if !result.OK {
 		respond(w, http.StatusBadRequest, result)
 		return

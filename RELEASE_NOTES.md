@@ -1,3 +1,41 @@
+# v0.0.6 Release Notes
+
+本版本把 v0.0.5 发布后累积的多轮优化统一打包发布：Helm 应用信息展示增强、安装失败 Release 可见与可卸载、多集群 Helm 读取可靠性修复，以及界面一致性优化。Chart / 镜像 / 文档 / 构建脚本版本同步升级到 `0.0.6`。v0.0.5 及更早的 Release 与资产保持原样，未删除、未覆盖。
+
+## Helm 应用：更多信息、全状态可见与失败可卸载
+
+- **全状态可见**：`helm list -A -o json` 增加 `--all`。此前 Helm 默认只返回 `deployed` 与 `failed`，`pending-install` / `pending-upgrade` / `pending-rollback` / `uninstalling` 等安装失败或卡住的 Release 被静默过滤。状态筛选下拉同步补齐 11 种状态。
+- **失败状态可卸载**：`DELETE /api/helm` 支持 `force=1`（`helm uninstall --no-hooks`）。失败 / pending 的 Release 从未跑完生命周期 Hooks，普通卸载容易挂起；列表与详情弹窗对这类 Release 显示「强制卸载」，并改用 `helmLoad()` 刷新列表。
+- **列表信息**：新增「Chart 版本」列（9 列），Release 副标题显示 Chart 名，更新时间增加相对时间，失败行醒目标记。
+- **详情弹窗**：页签从 5 个扩到 8 个（概览 / 资源 / Chart 信息 / Values / 计算值 / Manifest / 历史与回滚 / Notes），把后端 `helm status --show-resources -o json` 已返回但此前未展示的数据全部展开：
+  - 概览 14 项（状态、Revision、命名空间、Chart 名/版本、应用版本、Chart API、KubeVersion、首次/最后部署、资源数、Hooks 数、Revision 历史）；
+  - 失败横幅与「状态说明 / 失败原因」；
+  - 资源清单表格 + 原始 `--show-resources` 输出；
+  - Chart 元数据（摘要、主页、关键字、源码、维护者、依赖、已弃用、Release Labels）与 Hooks 列表；
+  - 「计算值」页签展示 `status.config`（Chart 默认值与用户 Values 合并后的实际生效配置）。
+
+## 多集群 Helm 读取可靠性
+
+- 根因：`runForRequestTimeout()` 用 `CombinedOutput()` 合并 stdout/stderr，而 Helm 的 JSON 只在 stdout、权限与连接警告全在 stderr。kubeconfig 权限不同（挂载 Secret 0644 vs 切换后落盘 0600）会让部分集群返回被警告污染的「JSON」，前端静默失败、列表永远停在「正在读取」。
+- 新增 `runForRequestSeparated()` / `runHelmForRequest()`：所有按请求执行的 Helm 命令统一分离 stdout 与 stderr，失败时把 Helm 原始错误返回前端；前者支持 stdin，供安装/升级传递 Values。
+- `/api/helm` GET 增加 `helmListPayload()` 校验输出必须是 JSON 数组；`/api/helm`、`/api/helm-release`、`/api/helm/catalog/*` 全部改为干净的 Helm 执行路径。
+- 前端 `helmLoad()` 校验返回必须是数组；失败时列表区显示当前集群 ID、Helm 原始错误与排查建议；0 个 Release 时显示「当前集群未发现 Helm 3 Release」，不再静默空白。
+
+## 界面一致性
+
+- 用户组从卡片网格改为与其他模块一致的 `resource-table` 表格（用户组/说明、绑定角色、成员、授权范围、操作），组权限 decorate 兼容表格行。
+- Helm 商店筛选栏补齐浅色配色，搜索框改为主列放大（`minmax(320px,1fr)`），空状态补充「先添加同步仓库 / 已安装 Release 在 Helm 应用查看」引导。
+- 新增诊断块与详情扩展信息的浅色/深色适配。
+
+## 验证
+
+- `go test ./server/...` 通过（含 `TestRunForRequestSeparated`、`TestRunForRequestSeparatedStdin`、`TestHelmListPayload`）。
+- 8 个改动 JS `node --check` 通过；CSS 括号配对通过；`index.html` 167 个资源引用零缺失（74 CSS / 92 JS）。
+- 无头 Chrome 加载全部 74 个真实 CSS 生成浅色/深色截图，确认 9 列列表、失败状态行、8 页签详情弹窗、资源表与元数据网格无重叠错位。
+- Helm lint 与 postgres / mysql / sqlite 三种数据库模式渲染通过。
+
+---
+
 # v0.0.5 Release Notes
 
 本版本把 v0.0.4 发布后累积在 `main` 上的改动统一打包发布：Chart / 镜像 / 文档 / 构建脚本版本同步升级到 `0.0.5`，源码与前端资源提交并推送到 `main` 后打 `v0.0.5` tag，由 GitHub Actions 完成云端构建与发布。v0.0.4 Release 及其资产保持原样，未删除、未覆盖。

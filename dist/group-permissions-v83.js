@@ -151,6 +151,21 @@
       dd.textContent = `${nPerm} 项命名空间${nRbac ? ` · ${nRbac} 项 RBAC` : ''}`;
       dl.append(dt, dd);
     });
+    // v86: the group list is now a table; keep the inherited-permission
+    // count in sync with the dedicated column as well.
+    document.querySelectorAll('tr[data-group-id]').forEach(row => {
+      if (row.dataset.gpDecorated) return;
+      const id = row.dataset.groupId;
+      if (!id || !groups.length) return;
+      const g = groups.find(x => x.id === id);
+      if (!g) return;
+      const cell = row.querySelector('.group-perm-cell');
+      if (!cell) return;
+      const nPerm = g.permissions?.length || 0;
+      const nRbac = g.rbacBindings?.length || 0;
+      row.dataset.gpDecorated = '1';
+      cell.textContent = (!nPerm && !nRbac) ? '—' : `${nPerm} 项命名空间${nRbac ? ` · ${nRbac} 项 RBAC` : ''}`;
+    });
   };
   // decorate() appends nodes to the observed subtree; guard re-entrancy so
   // its own mutations cannot retrigger the observer in a tight loop.

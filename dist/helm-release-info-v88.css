@@ -1,0 +1,55 @@
+/* v88: Helm 应用列表与详情的扩展信息、失败状态展示 */
+
+.helm-apps-table-v88 { min-width: 1180px; }
+.helm-apps-table-v88 th,
+.helm-apps-table-v88 td { padding: 11px 10px; }
+.helm-apps-table-v88 th:last-child,
+.helm-apps-table-v88 td:last-child { min-width: 200px; }
+.helm-apps-table-v88 .row-actions { flex-wrap: nowrap; }
+.helm-apps-table-v88 .row-actions button { white-space: nowrap; }
+.helm-row-problem-v88 { background: #ffbd5b0a; }
+.helm-status-hint-v88 { display: block; margin-top: 5px; color: #ffbd5b; font-size: 10px; line-height: 1.4; }
+.helm-relative-v88 { display: block; margin-top: 4px; color: #72889e; font-size: 10px; }
+.light-theme .helm-row-problem-v88 { background: #fff6e6; }
+.light-theme .helm-status-hint-v88 { color: #a35c00; }
+.light-theme .helm-relative-v88 { color: #6d7f93; }
+
+.helm-failure-banner-v88 { margin-bottom: 14px; padding: 13px 16px; border: 1px solid #ffbd5b55; border-radius: 10px; background: #ffbd5b0d; }
+.helm-failure-banner-v88 b { display: block; color: #ffbd5b; font-size: 13px; }
+.helm-failure-banner-v88 span { display: block; margin-top: 6px; color: #d9b98a; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.light-theme .helm-failure-banner-v88 { border-color: #d99a3b; background: #fff7e8; }
+.light-theme .helm-failure-banner-v88 b { color: #a35c00; }
+.light-theme .helm-failure-banner-v88 span { color: #7a5a2a; }
+
+.helm-overview-v88 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.helm-overview-v88 > div > b { font-size: 12px; font-weight: 600; }
+.helm-pane-hint-v88 { margin-bottom: 11px; color: #7d90a8; font-size: 11px; line-height: 1.65; }
+.light-theme .helm-pane-hint-v88 { color: #64758a; }
+
+.helm-info-grid-v88 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.helm-info-grid-v88 > div { padding: 11px 13px; border: 1px solid #253c54; border-radius: 9px; background: #091522; }
+.helm-info-grid-v88 span { display: block; color: #72889e; font-size: 11px; }
+.helm-info-grid-v88 b { display: block; margin-top: 5px; color: #dce9f6; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.light-theme .helm-info-grid-v88 > div { border-color: #d5e0eb; background: #f7f9fc; }
+.light-theme .helm-info-grid-v88 span { color: #64758a; }
+.light-theme .helm-info-grid-v88 b { color: #213248; }
+
+.helm-resource-table-v88 { min-width: 720px; }
+.helm-resource-table-v88 th,
+.helm-resource-table-v88 td { padding: 9px 10px; font-size: 11px; }
+.helm-raw-resources-v88 { min-height: 170px; margin-top: 12px !important; }
+
+.helm-hooks-v88 { margin-top: 14px; }
+.helm-hooks-v88 ul { margin: 9px 0 0; padding: 0; list-style: none; }
+.helm-hooks-v88 li { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 9px 11px; border: 1px solid #263d54; border-radius: 8px; background: #091522; font-size: 11px; }
+.helm-hooks-v88 li + li { margin-top: 6px; }
+.helm-hooks-v88 li b { color: #d5e6f6; }
+.helm-hooks-v88 li span { color: #8498ad; }
+.light-theme .helm-hooks-v88 li { border-color: #d5e0eb; background: #f7f9fc; }
+.light-theme .helm-hooks-v88 li b { color: #213248; }
+.light-theme .helm-hooks-v88 li span { color: #5f7186; }
+
+@media (max-width: 760px) {
+  .helm-info-grid-v88 { grid-template-columns: 1fr; }
+  .helm-overview-v88 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

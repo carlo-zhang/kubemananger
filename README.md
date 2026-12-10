@@ -3,7 +3,7 @@
 > Kubernetes 集群管理界面 —— 工作负载、节点、网络、存储、Helm、访问控制与集群控制台，集中在一个界面中完成日常运维。
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-v0.0.5-green.svg)
+![Version](https://img.shields.io/badge/version-v0.0.6-green.svg)
 ![Architectures](https://img.shields.io/badge/arch-amd64%20%7C%20arm64-lightgrey.svg)
 
 ## 功能特性
@@ -27,10 +27,10 @@
 
 ## 版本与架构
 
-当前版本 **v0.0.5**，容器镜像同时支持 `linux/amd64` 与 `linux/arm64`：
+当前版本 **v0.0.6**，容器镜像同时支持 `linux/amd64` 与 `linux/arm64`：
 
 ```text
-ghcr.io/carlo-zhang/kubemananger:0.0.5
+ghcr.io/carlo-zhang/kubemananger:0.0.6
 ```
 
 Helm Chart 位于 [`charts/kubemanager`](charts/kubemanager)，发布至 OCI 仓库：
@@ -126,12 +126,12 @@ kubectl label node <节点名> kubemanager.io/storage=enabled
 
 | 包 | 适用节点 |
 | --- | --- |
-| `chart-syner-v0.0.5-amd64.tar.gz` | `linux/amd64`（x86_64） |
-| `chart-syner-v0.0.5-arm64.tar.gz` | `linux/arm64`（aarch64） |
+| `chart-syner-v0.0.6-amd64.tar.gz` | `linux/amd64`（x86_64） |
+| `chart-syner-v0.0.6-arm64.tar.gz` | `linux/arm64`（aarch64） |
 
 只需在目标节点导入对应架构的包；混合架构集群则按节点架构分别导入。制作与导入方法见 [离线包文档](docs/chart-syner.md)。
 
-推送 `v0.0.5` 标签时，GitHub Actions 会校验源码与 Chart、构建双架构镜像，并生成 Chart、两个离线包和 GitHub Release。
+推送 `v0.0.6` 标签时，GitHub Actions 会校验源码与 Chart、构建双架构镜像，并生成 Chart、两个离线包和 GitHub Release。
 
 ## 本地开发
 

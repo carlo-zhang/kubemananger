@@ -2517,16 +2517,100 @@ func completeContainer(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, 200, map[string]any{"ok": true, "items": unique})
 }
+
+// runForRequestSeparated keeps stdout and stderr apart. Helm writes permission
+// and connection warnings to stderr; merging them into "helm list -o json"
+// corrupts the payload and leaves the UI stuck on its loading state.
+func runForRequestSeparated(r *http.Request, timeout time.Duration, name string, args []string, stdin []byte) (stdout, stderr string, err error) {
+	path, resolveErr := kubeconfigForCluster(clusterIDFromRequest(r))
+	if resolveErr != nil {
+		return "", "", resolveErr
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), timeout)
+	defer cancel()
+	cmd := commandWithKubeconfig(ctx, path, name, args...)
+	if stdin != nil {
+		cmd.Stdin = bytes.NewReader(stdin)
+	}
+	var out, errOut bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &errOut
+	runErr := cmd.Run()
+	if ctx.Err() == context.DeadlineExceeded {
+		return out.String(), errOut.String(), fmt.Errorf("命令执行超时")
+	}
+	return out.String(), errOut.String(), runErr
+}
+
+// runHelmForRequest runs a helm command with clean stdout. On failure the
+// stderr diagnostics are surfaced instead of the generic process error.
+func runHelmForRequest(r *http.Request, timeout time.Duration, args []string, stdin []byte) commandResult {
+	stdout, stderr, runErr := runForRequestSeparated(r, timeout, "helm", args, stdin)
+	result := commandResult{OK: runErr == nil, Output: stdout}
+	if runErr != nil {
+		detail := strings.TrimSpace(stderr)
+		if detail == "" {
+			detail = strings.TrimSpace(stdout)
+		}
+		if detail == "" {
+			detail = runErr.Error()
+		}
+		if len(detail) > 2000 {
+			detail = detail[:2000]
+		}
+		result.Error = detail
+	}
+	return result
+}
+
+// helmListPayload validates the output of "helm list -A -o json". Only stdout
+// may be used as the JSON body; stderr is reserved for diagnostics. It returns
+// the payload and, on failure, a human-readable detail string.
+func helmListPayload(stdout, stderr string, runErr error) (string, string) {
+	detail := strings.TrimSpace(stderr)
+	if detail == "" {
+		detail = strings.TrimSpace(stdout)
+	}
+	clip := func(value string) string {
+		if len(value) > 800 {
+			return value[:800]
+		}
+		return value
+	}
+	if runErr != nil {
+		if detail == "" {
+			detail = runErr.Error()
+		}
+		return "", clip(detail)
+	}
+	payload := strings.TrimSpace(stdout)
+	if !strings.HasPrefix(payload, "[") {
+		problem := detail
+		if problem == "" {
+			problem = payload
+		}
+		if problem == "" {
+			problem = "helm 未返回任何数据"
+		}
+		return "", clip(problem)
+	}
+	return payload, ""
+}
+
 func helm(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case "GET":
-		x := runForRequest(r, "helm", []string{"list", "-A", "-o", "json"}, nil)
-		if x.OK {
-			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(x.Output))
-		} else {
-			respond(w, 500, x)
+		// --all includes pending-install / pending-upgrade / uninstalling /
+		// superseded releases; without it Helm only returns deployed + failed,
+		// so failed installations silently disappear from the UI.
+		stdout, stderr, runErr := runForRequestSeparated(r, 30*time.Second, "helm", []string{"list", "-A", "-o", "json", "--all"}, nil)
+		payload, detail := helmListPayload(stdout, stderr, runErr)
+		if detail != "" {
+			respond(w, 500, commandResult{Error: "读取 Helm Release 失败", Output: detail})
+			return
 		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(payload))
 	case "POST":
 		var q struct{ Release, Chart, Namespace, Values string }
 		if json.NewDecoder(r.Body).Decode(&q) != nil || !valid(q.Release, q.Chart, q.Namespace) {
@@ -2543,7 +2627,7 @@ func helm(w http.ResponseWriter, r *http.Request) {
 		if q.Values != "" {
 			args = append(args, "--set", q.Values)
 		}
-		x := runForRequest(r, "helm", args, nil)
+		x := runHelmForRequest(r, 120*time.Second, args, nil)
 		if x.OK {
 			respond(w, 200, x)
 		} else {
@@ -2555,7 +2639,13 @@ func helm(w http.ResponseWriter, r *http.Request) {
 			respond(w, 400, commandResult{Error: "参数无效"})
 			return
 		}
-		x := runForRequest(r, "helm", []string{"uninstall", rel, "-n", ns}, nil)
+		args := []string{"uninstall", rel, "-n", ns}
+		// A failed or pending install never ran its lifecycle hooks, so a
+		// normal uninstall can hang or error. force=1 skips hooks for cleanup.
+		if r.URL.Query().Get("force") == "1" {
+			args = append(args, "--no-hooks")
+		}
+		x := runHelmForRequest(r, 90*time.Second, args, nil)
 		if x.OK {
 			respond(w, 200, x)
 		} else {
