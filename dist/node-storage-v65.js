@@ -12,7 +12,6 @@
     metricsCluster: '',
     metricsLoading: null
   };
-  const pageSizes = [10, 20, 50, 100];
   const serverMetadata = ['managedFields','resourceVersion','uid','generation','creationTimestamp','deletionTimestamp','deletionGracePeriodSeconds','selfLink'];
   let storageSearchTimerV76 = 0;
 
@@ -106,20 +105,71 @@
   function nodeManageMenu(name, unschedulable) {
     return `<div class="node-manage-menu"><button type="button" class="node-manage-trigger" aria-haspopup="menu" aria-expanded="false">管理 <i>⌄</i></button><div class="node-manage-popover" role="menu"><button type="button" role="menuitem" data-node-action="schedule" data-node="${e(name)}" data-cordon="${unschedulable?'false':'true'}">${unschedulable?'恢复调度':'暂停调度'}</button><button type="button" role="menuitem" data-node-action="label" data-node="${e(name)}">管理标签</button><button type="button" role="menuitem" data-node-action="annotate" data-node="${e(name)}">管理注解</button><button type="button" role="menuitem" data-node-action="taint" data-node="${e(name)}">管理污点</button><button type="button" role="menuitem" class="danger" data-node-action="drain" data-node="${e(name)}">Drain 节点</button></div></div>`;
   }
-  function pager(type, page, pages, total, size) {
-    return `<div class="resource-pager-v65"><span>共 ${total} 项</span><label>每页<select onchange="${type}PageSizeV65(this.value)">${pageSizes.map(value => `<option value="${value}" ${value===size?'selected':''}>${value}</option>`).join('')}</select></label><button class="action-btn" type="button" ${page<=1?'disabled':''} onclick="${type}PageChangeV65(-1)">上一页</button><b>${page} / ${pages}</b><button class="action-btn" type="button" ${page>=pages?'disabled':''} onclick="${type}PageChangeV65(1)">下一页</button></div>`;
+  function pager(type, page, total, size) {
+    return `<div class="resource-pager-v65 list-pager" data-list-page="${type}">${listPagerMarkup({
+      total, page, size, id: type + 'ListPageSize'
+    })}</div>`;
   }
+  document.addEventListener('change', event => {
+    const type = event.target.closest('[data-list-page]')?.dataset.listPage;
+    if (type === 'node') nodePageSizeV65(event.target.value);
+    if (type === 'storage') storagePageSizeV65(event.target.value);
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-list-page] button');
+    if (!button) return;
+    const type = button.closest('[data-list-page]').dataset.listPage;
+    const delta = Number(button.dataset.delta);
+    if (type === 'node') nodePageChangeV65(delta);
+    if (type === 'storage') storagePageChangeV65(delta);
+  });
 
-  clusters = function() {
+  let nodeMode = 'all';
+  function filteredNodes() {
+    const query = nodeSearch.trim().toLowerCase();
     const nodes = it('nodes').filter(node => {
       const status = node.spec?.unschedulable ? 'disabled' : ready(node) ? 'ready' : 'notready';
-      return containsName(node, nodeSearch) && (nodeStatus === 'all' || nodeStatus === status);
+      if (nodeMode === 'status' && nodeStatus !== 'all' && nodeStatus !== status) return false;
+      if (nodeMode === 'name') return containsName(node, nodeSearch);
+      return !query || [node.metadata?.name, status, node.status?.nodeInfo?.kubeletVersion,
+        node.status?.nodeInfo?.architecture, ...Object.entries(node.metadata?.labels || {}).flat(),
+        ...(node.status?.addresses || []).map(item => item.address)]
+        .some(value => String(value || '').toLowerCase().includes(query));
     });
     const total = nodes.length, pages = Math.max(1, Math.ceil(total / state.nodePageSize));
     state.nodePage = Math.min(state.nodePage, pages);
     const start = (state.nodePage - 1) * state.nodePageSize, rows = nodeRows(nodes.slice(start, start + state.nodePageSize));
+    return {rows: rows || '<tr><td colspan="8" class="empty-state">没有匹配当前筛选条件的节点</td></tr>',
+      total};
+  }
+  window.filterNodesV98 = (field,value) => {
+    state.nodePage = 1;
+    if (field === 'mode') {
+      nodeMode = value;
+      nodeStatus = 'all';
+      module('clusters');
+      return;
+    }
+    if (field === 'status') nodeStatus = value;
+    else nodeSearch = value;
+    const {rows,total} = filteredNodes();
+    const panel = document.querySelector('.node-management-v65');
+    panel.querySelector('tbody').innerHTML = rows;
+    panel.querySelector('.resource-pager-v65').outerHTML = pager('node', state.nodePage, total, state.nodePageSize);
+  };
+  clusters = function() {
+    const {rows,total} = filteredNodes();
     queueMicrotask(loadNodeMetricsV65);
-    return `<div class="compact-resource-toolbar node-toolbar-v65"><label class="resource-search"><span>节点</span><div>⌕ <input value="${e(nodeSearch)}" placeholder="按节点名称匹配" oninput="nodeSearch=this.value;nodePageResetV65();module('clusters')"></div></label><label class="resource-filter"><span>状态</span><select onchange="nodeStatus=this.value;nodePageResetV65();module('clusters')"><option value="all">全部状态</option><option value="ready" ${nodeStatus==='ready'?'selected':''}>Ready</option><option value="notready" ${nodeStatus==='notready'?'selected':''}>NotReady</option><option value="disabled" ${nodeStatus==='disabled'?'selected':''}>暂停调度</option></select></label><div class="node-toolbar-summary"><span>${it('nodes').length} 个节点</span><span>${it('pods').filter(pod=>pod.status?.phase==='Running').length} 个运行 Pod</span></div></div><article class="panel node-management-panel node-management-v65"><div class="panel-head"><div><h2>节点管理</h2><p>${e(window.kubemanagerClusters?.().find(cluster => cluster.id === currentClusterId)?.name || currentClusterId)} · 容量、使用率、请求率与维护</p></div><button class="action-btn" type="button" onclick="loadNodeMetricsV65(true)">刷新指标</button></div><div class="table-wrap"><table class="resource-table node-management-table node-table-v65"><thead><tr><th>节点</th><th>状态</th><th>角色 / 版本</th><th>CPU</th><th>内存</th><th>磁盘</th><th>Pods</th><th>操作</th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty-state">没有匹配当前筛选条件的节点</td></tr>'}</tbody></table></div>${pager('node', state.nodePage, pages, total, state.nodePageSize)}</article>`;
+    const status = nodeMode === 'status' ? `<select aria-label="节点状态" onchange="filterNodesV98('status',this.value)">
+      ${[['all','全部状态'],['ready','运行中'],['notready','未就绪'],['disabled','暂停调度']].map(([key,title]) =>
+        `<option value="${key}" ${key === nodeStatus ? 'selected' : ''}>${title}</option>`).join('')}</select><i></i>` : '';
+    return `<div class="compact-resource-toolbar node-toolbar-v65">
+      <div class="workload-combined-search"><span>检索</span><div>
+        <select aria-label="检索范围" onchange="filterNodesV98('mode',this.value)">
+          ${[['all','全部'],['name','名称'],['status','运行状态']].map(([key,title]) =>
+            `<option value="${key}" ${key === nodeMode ? 'selected' : ''}>${title}</option>`).join('')}
+        </select><i></i>${status}<input aria-label="节点关键词" value="${e(nodeSearch)}" placeholder="输入关键词检索" oninput="filterNodesV98('query',this.value)">
+      </div></div><button class="action-btn" type="button" onclick="nodeSearch='';filterNodesV98('mode','all')">清空条件</button><div class="node-toolbar-summary"><span>${it('nodes').length} 个节点</span><span>${it('pods').filter(pod=>pod.status?.phase==='Running').length} 个运行 Pod</span></div></div><article class="panel node-management-panel node-management-v65"><div class="panel-head"><div><h2>节点管理</h2><p>${e(window.kubemanagerClusters?.().find(cluster => cluster.id === currentClusterId)?.name || currentClusterId)} · 容量、使用率、请求率与维护</p></div><button class="action-btn" type="button" onclick="loadNodeMetricsV65(true)">刷新指标</button></div><div class="table-wrap"><table class="resource-table node-management-table node-table-v65"><thead><tr><th>节点</th><th>状态</th><th>角色 / 版本</th><th>CPU</th><th>内存</th><th>磁盘</th><th>Pods</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>${pager('node', state.nodePage, total, state.nodePageSize)}</article>`;
   };
   window.nodePageResetV65 = () => { state.nodePage = 1; };
   window.nodePageChangeV65 = delta => { state.nodePage = Math.max(1, state.nodePage + Number(delta)); module('clusters'); };
@@ -269,7 +319,7 @@
     const searchControl = mode === 'status' ? `${statusControl}<i></i>${searchInput}` : searchInput;
     const searchFilter = `<label class="resource-search workload-combined-search storage-combined-search-v74 ${mode==='status'?'storage-status-search-v76':''}"><span>检索</span><div><select aria-label="检索类型" onchange="setStorageFilterModeV74(this.value)"><option value="all" ${mode==='all'?'selected':''}>全部</option><option value="name" ${mode==='name'?'selected':''}>名称</option><option value="status" ${mode==='status'?'selected':''}>${storageKind==='sc'?'回收策略':'状态'}</option></select><i></i>${searchControl}</div></label>`;
     const headers = storageKind === 'pvc' ? ['名称','命名空间','状态','容量','StorageClass / Volume','访问模式','操作'] : storageKind === 'pv' ? ['名称','状态','容量','访问模式','StorageClass / PVC','来源','操作'] : ['名称','Provisioner','默认类','卷扩容','回收 / 绑定','挂载选项','操作'];
-    return `${storageSummaryCards()}<div class="compact-resource-toolbar storage-toolbar-v65 ${storageKind==='pvc'?'storage-toolbar-pvc-v74':''}">${namespaceFilter}${searchFilter}</div><article class="panel storage-panel-v65"><div class="table-wrap"><table class="resource-table storage-table-v65"><thead><tr>${headers.map(value=>`<th>${value}</th>`).join('')}</tr></thead><tbody>${storageRows(items)||`<tr><td colspan="${headers.length}" class="empty-state">没有匹配当前条件的 ${title}</td></tr>`}</tbody></table></div>${pager('storage',page,pages,total,size)}</article>`;
+    return `${storageSummaryCards()}<div class="compact-resource-toolbar storage-toolbar-v65 ${storageKind==='pvc'?'storage-toolbar-pvc-v74':''}">${namespaceFilter}${searchFilter}</div><article class="panel storage-panel-v65"><div class="table-wrap"><table class="resource-table storage-table-v65"><thead><tr>${headers.map(value=>`<th>${value}</th>`).join('')}</tr></thead><tbody>${storageRows(items)||`<tr><td colspan="${headers.length}" class="empty-state">没有匹配当前条件的 ${title}</td></tr>`}</tbody></table></div>${pager('storage',page,total,size)}</article>`;
   };
   window.setStorageFilterModeV74 = value => {
     state.storageFilterMode[storageKind] = ['all','name','status'].includes(value) ? value : 'all';

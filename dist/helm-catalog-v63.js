@@ -66,7 +66,7 @@
 
   function helmStoreView() {
     setTimeout(loadHelmStore, 0);
-    return `<div class="resource-filterbar helm-store-filter helm-store-filter-v86"><label class="resource-search"><span>Chart 检索</span><div>⌕ <input id="helmStoreSearch" value="${e(storeQuery)}" placeholder="按名称、仓库、说明或关键字模糊检索"></div></label><label class="resource-filter"><span>仓库</span><select id="helmStoreRepository"><option value="">全部仓库</option>${repositories.map(repository => `<option value="${e(repository.id)}" ${repository.id === storeRepository ? 'selected' : ''}>${e(repository.name)}</option>`).join('')}</select></label><label class="resource-filter helm-page-size"><span>每页</span><select id="helmStorePageSize">${[10,20,50,100].map(size => `<option value="${size}" ${storePageSize === size ? 'selected' : ''}>${size}</option>`).join('')}</select></label><button class="clear-filters" id="helmStoreClear">清空条件</button></div><div id="helmStoreContent" class="helm-store-grid"><div class="empty-state">正在读取 Chart…</div></div><div id="helmStorePager" class="pagination"></div>`;
+    return `<div class="resource-filterbar helm-store-filter helm-store-filter-v86"><label class="resource-search"><span>Chart 检索</span><div>⌕ <input id="helmStoreSearch" value="${e(storeQuery)}" placeholder="按名称、仓库、说明或关键字模糊检索"></div></label><label class="resource-filter"><span>仓库</span><select id="helmStoreRepository"><option value="">全部仓库</option>${repositories.map(repository => `<option value="${e(repository.id)}" ${repository.id === storeRepository ? 'selected' : ''}>${e(repository.name)}</option>`).join('')}</select></label><button class="clear-filters" id="helmStoreClear">清空条件</button></div><div id="helmStoreContent" class="helm-store-grid"><div class="empty-state">正在读取 Chart…</div></div><div id="helmStorePager" class="pagination"></div>`;
   }
 
   helmView = function() {
@@ -248,7 +248,6 @@
   function bindHelmStoreFilters() {
     const search = document.querySelector('#helmStoreSearch');
     const repository = document.querySelector('#helmStoreRepository');
-    const pageSize = document.querySelector('#helmStorePageSize');
     const clear = document.querySelector('#helmStoreClear');
     let timer = 0;
     if (search) search.oninput = event => {
@@ -258,7 +257,6 @@
       timer = setTimeout(loadHelmStore, 220);
     };
     if (repository) repository.onchange = event => { storeRepository = event.target.value; storePage = 1; loadHelmStore(); };
-    if (pageSize) pageSize.onchange = event => { storePageSize = [10,20,50,100].includes(Number(event.target.value)) ? Number(event.target.value) : 10; localStorage.setItem('kubemanager.helmStorePageSize', String(storePageSize)); storePage = 1; loadHelmStore(); };
     if (clear) clear.onclick = () => { storeQuery = ''; storeRepository = ''; storePage = 1; module('helm'); };
   }
 
@@ -308,9 +306,17 @@
       event.preventDefault();
       openHelmChart(card.dataset.helmChartRepository, card.dataset.helmChartName);
     };
-    const pages = Math.max(1, Math.ceil(storeTotal / storePageSize));
     const pager = document.querySelector('#helmStorePager');
-    if (pager) pager.innerHTML = `<button class="action-btn" ${storePage <= 1 ? 'disabled' : ''} onclick="changeHelmStorePage(-1)">上一页</button><span>第 ${storePage} / ${pages} 页 · ${storeTotal} 个 Chart</span><button class="action-btn" ${storePage >= pages ? 'disabled' : ''} onclick="changeHelmStorePage(1)">下一页</button>`;
+    if (pager) renderListPager(pager, {
+      total: storeTotal, page: storePage, size: storePageSize, id: 'helmStorePageSize',
+      change: changeHelmStorePage,
+      resize(size) {
+        storePageSize = size;
+        localStorage.setItem('kubemanager.helmStorePageSize', String(size));
+        storePage = 1;
+        loadHelmStore();
+      }
+    });
   }
 
   function changeHelmStorePage(delta) {

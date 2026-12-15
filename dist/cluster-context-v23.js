@@ -182,7 +182,7 @@
       const button = event.currentTarget;
       button.disabled = true;
       button.classList.add('loading');
-      await init();
+      await init(true);
       modal.dataset.selected = catalog.some(cluster => cluster.id === modal.dataset.selected) ? modal.dataset.selected : currentClusterId;
       renderClusterChoices(modal);
       button.disabled = false;
@@ -201,11 +201,11 @@
     requestAnimationFrame(() => modal.querySelector('#clusterSwitchSearchV73')?.focus({preventScroll:true}));
   }
 
-  async function init() {
+  async function init(force = false) {
     if (!window.kubemanagerCurrentUser) return catalog.slice();
     const generation = ++catalogGeneration;
     try {
-      const response = await fetch('/api/clusters', {headers:{'X-Kubemanager-Cluster':currentClusterId}});
+      const response = await fetch(force === true ? '/api/clusters?refresh=1' : '/api/clusters', {headers:{'X-Kubemanager-Cluster':currentClusterId}});
       const result = await response.json();
       if (response.status === 401) window.dispatchEvent(new CustomEvent('kubemanager:authrequired'));
       if (!response.ok) throw Error(result.error || '集群列表读取失败');
@@ -296,5 +296,5 @@
     if (event.key === 'Escape') document.querySelector('.cluster-switch-modal-v73')?.remove();
   });
   if (window.kubemanagerCurrentUser) init();
-  setInterval(() => { if (window.kubemanagerCurrentUser) init(); }, 30000);
+  setInterval(() => { if (!document.hidden && window.kubemanagerCurrentUser) init(); }, 30000);
 })();

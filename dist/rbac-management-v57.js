@@ -227,7 +227,11 @@
     state.page = Math.min(state.page, totalPages);
     const start = (state.page - 1) * state.pageSize;
     const pageRows = rows.slice(start, start + state.pageSize);
-    pane.innerHTML = `<article class="panel rbac-table-panel"><div class="table-wrap"><table class="resource-table rbac-table"><thead><tr><th>名称</th><th>${def().namespaced ? '命名空间' : '作用域'}</th><th>${state.kind.includes('binding') ? '角色引用' : '权限规则'}</th><th>${state.kind.includes('binding') ? '授权主体' : '约束 / 状态'}</th><th>创建时间</th><th>操作</th></tr></thead><tbody>${rbacRows(pageRows) || `<tr><td colspan="6" class="empty-state">没有匹配当前条件的 ${e(def().title)}</td></tr>`}</tbody></table></div><div class="rbac-pagination"><span>共 ${rows.length} 项 · 第 ${state.page} / ${totalPages} 页</span><label>每页<select onchange="rbacSetPageSize(this.value)">${[10, 20, 50, 100].map(size => `<option value="${size}" ${size === state.pageSize ? 'selected' : ''}>${size}</option>`).join('')}</select></label><button class="action-btn" ${state.page <= 1 ? 'disabled' : ''} onclick="rbacPage(-1)">上一页</button><button class="action-btn" ${state.page >= totalPages ? 'disabled' : ''} onclick="rbacPage(1)">下一页</button></div></article>`;
+    pane.innerHTML = `<article class="panel rbac-table-panel"><div class="table-wrap"><table class="resource-table rbac-table"><thead><tr><th>名称</th><th>${def().namespaced ? '命名空间' : '作用域'}</th><th>${state.kind.includes('binding') ? '角色引用' : '权限规则'}</th><th>${state.kind.includes('binding') ? '授权主体' : '约束 / 状态'}</th><th>创建时间</th><th>操作</th></tr></thead><tbody>${rbacRows(pageRows) || `<tr><td colspan="6" class="empty-state">没有匹配当前条件的 ${e(def().title)}</td></tr>`}</tbody></table></div><div class="rbac-pagination"></div></article>`;
+    renderListPager(pane.querySelector('.rbac-pagination'), {
+      total: rows.length, page: state.page, size: state.pageSize, id: 'rbacListPageSize',
+      change: rbacPage, resize: rbacSetPageSize
+    });
     requestAnimationFrame(() => window.enhancePlatformRowMenus?.(pane));
   }
 

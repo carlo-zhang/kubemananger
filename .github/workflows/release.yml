@@ -154,6 +154,11 @@ jobs:
           if gh release view "${tag}" >/dev/null 2>&1; then
             gh release upload "${tag}" "${assets[@]}" --clobber
           else
+            awk -v heading="# ${tag} Release Notes" '
+              /^# / { if (found) exit; found = ($0 == heading); next }
+              found { print }
+            ' RELEASE_NOTES.md > "${RUNNER_TEMP}/notes.md"
+            test -s "${RUNNER_TEMP}/notes.md"
             gh release create "${tag}" "${assets[@]}" \
-              --title "${tag}" --generate-notes --verify-tag
+              --title "${tag}" --notes-file "${RUNNER_TEMP}/notes.md" --verify-tag
           fi

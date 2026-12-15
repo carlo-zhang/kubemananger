@@ -334,6 +334,32 @@
     const overlay = authOverlay(), error = overlay.querySelector('#platformLoginError');
     overlay.classList.remove('hidden');
     document.body.classList.add('platform-auth-locked');
+    const url = new URL(location.href), result = url.searchParams.get('oidc');
+    if(result) {url.searchParams.delete('oidc'); history.replaceState(history.state,'',url);}
+    if(result==='failed') message='企业登录失败，请检查身份认证、用户组映射和集群授权';
+    const local=overlay.querySelector('#platformLoginForm');
+    overlay.querySelector('.oidc-login')?.remove();
+    const box=document.createElement('div');
+    box.className='oidc-login';
+    box.style.cssText='display:grid;gap:10px;margin-top:12px';
+    local.after(box);
+    local.hidden=false;
+    if(result==='totp'){
+      local.style.display='none';
+      box.innerHTML='<form method="post" action="/auth/oidc/totp"><label>动态验证码<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}"></label><button class="action-btn primary-action" type="submit">验证并登录</button></form><a href="/">返回登录</a>';
+      box.querySelector('input').focus();
+      return;
+    }
+    local.style.removeProperty('display');
+    fetch('/auth/oidc/providers',{cache:'no-store'}).then(res=>res.ok?res.json():[]).then(items=>{
+      for(const item of items){
+        const button=document.createElement('button');
+        button.type='button';button.className='action-btn';button.textContent='企业登录 · '+item.name;
+        button.onclick=()=>location.assign('/auth/oidc/start?id='+encodeURIComponent(item.id));
+        box.append(button);
+      }
+      if(!items.length) box.remove();
+    }).catch(()=>box.remove());
     error.textContent = message;
     error.classList.toggle('hidden', !message);
     setTimeout(() => overlay.querySelector('#platformLoginUsername')?.focus(), 0);
@@ -351,6 +377,7 @@
     users = [];
     window.adminAudit = [];
     window.kubemanagerCurrentUser = null;
+    window.dispatchEvent(new Event('kubemanager:logout'));
     window.kubemanagerClearClusterCatalog?.();
     document.body.dataset.platformRole = '';
     document.querySelector('.platform-session')?.remove();
@@ -442,6 +469,7 @@
       window.openAccountSecurity?.(true);
       return;
     }
+    window.dispatchEvent(new Event('kubemanager:authenticated'));
     if (user?.role !== 'admin' && selectedAdminTab() === 'users') localStorage.setItem('kubemanager.adminTab', 'status');
     // Authentication and the initial Kubernetes inventory are independent.
     // Enter the shell immediately after a valid session, then hydrate cluster

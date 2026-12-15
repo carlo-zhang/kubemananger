@@ -48,16 +48,61 @@
   }
 
   const auditView=()=>`<section data-admin-pane="audit" class="hidden">${filterBar('audit')}<article class="panel"><div class="table-wrap"><table class="resource-table audit-table"><thead><tr><th>时间</th><th>用户 / 来源</th><th>操作类型</th><th>目标资源</th><th>集群 / 命名空间</th><th>结果</th><th>耗时</th><th>操作</th></tr></thead><tbody id="auditRows"><tr><td colspan="8" class="empty-state">正在读取审计记录…</td></tr></tbody></table></div><div class="pagination" id="auditPagination"></div></article></section>`;
-  function filterBar(prefix){
-    const archive=prefix==='archiveAudit';
-    return `<div class="module-filterbar audit-commandbar"><details class="audit-filter-popover"><summary><span>筛选条件</span><b id="${prefix}FilterCount"></b></summary><div class="audit-filter-panel"><label class="resource-search"><span>模糊检索</span><input id="${prefix}Search" placeholder="用户、API、资源或详情"></label><label class="resource-filter"><span>来源 IP</span><input id="${prefix}IP" placeholder="例如 10.0.0"></label><label class="resource-filter"><span>资源</span><input id="${prefix}Resource" placeholder="类型、名称或命名空间"></label><label class="resource-filter"><span>操作</span><input id="${prefix}Operation" list="${prefix}Operations" placeholder="例如 workload"></label><datalist id="${prefix}Operations">${Object.entries(operationLabels).map(([value,label])=>`<option value="${e(value)}">${e(label)}</option>`).join('')}</datalist><label class="resource-filter compact"><span>每页</span><select id="${prefix}PageSize">${[10,20,50,100].map(size=>`<option value="${size}" ${size===10?'selected':''}>${size}</option>`).join('')}</select></label><div class="audit-filter-actions"><button class="action-btn" type="button" data-audit-filter-clear="${prefix}">清空条件</button><button class="action-btn primary-action" type="button" data-audit-filter-apply="${prefix}">应用筛选</button></div></div></details><div class="audit-command-actions"><button class="action-btn" id="${prefix}Refresh" type="button">刷新</button>${archive?'':`<button class="action-btn" id="auditExport" type="button">导出 CSV</button>`}</div></div>`;
+  const fields = {
+    q: ['全部', '用户、API、资源或详情'],
+    ip: ['来源 IP', '输入来源 IP'],
+    resource: ['资源', '类型、名称或命名空间'],
+    operation: ['操作', '输入操作代码或选择操作']
+  };
+  const pending = new WeakMap();
+  function filterBar(prefix) {
+    const archive = prefix === 'archiveAudit';
+    const state = archive ? archiveState : auditState;
+    const field = state.field || 'q';
+    return `<div class="audit-search-row" data-audit-search="${prefix}">
+      <div class="workload-combined-search"><span>检索</span><div>
+        <select aria-label="审计检索范围">${Object.entries(fields).map(([key,[label]]) =>
+          `<option value="${key}" ${key === field ? 'selected' : ''}>${label}</option>`).join('')}</select><i></i>
+        <input aria-label="审计关键词" type="search" value="${e(state[field])}" placeholder="${fields[field][1]}"
+          ${field === 'operation' ? `list="${prefix}Operations"` : ''}>
+      </div></div>
+      <datalist id="${prefix}Operations">${Object.entries(operationLabels).map(([value,label]) =>
+        `<option value="${e(value)}">${e(label)}</option>`).join('')}</datalist>
+      <button type="button" class="action-btn" data-audit-clear>清空条件</button>
+      <button type="button" class="action-btn" id="${prefix}Refresh" data-audit-refresh>刷新</button>
+      ${archive ? '' : '<button type="button" class="action-btn" id="auditExport">导出 CSV</button>'}
+    </div>`;
   }
 
-  function updateFilterCount(prefix,state){
-    const node=document.querySelector(`#${prefix}FilterCount`);if(!node)return;
-    const count=['q','ip','resource','operation'].filter(key=>String(state[key]||'').trim()).length;
-    node.textContent=count?`${count} 项`:'全部';node.classList.toggle('active',count>0);
+  function searchAudit(event) {
+    const bar = event.target.closest?.('[data-audit-search]');
+    if (!bar || event.isComposing) return;
+    const prefix = bar.dataset.auditSearch;
+    const archive = prefix === 'archiveAudit';
+    const state = archive ? archiveState : auditState;
+    const load = archive ? loadArchive : loadPersistentAudit;
+    const select = bar.querySelector('select'), input = bar.querySelector('input');
+    const clear = event.type === 'click' && event.target.closest('[data-audit-clear]');
+    if (event.type === 'click' && event.target.closest('[data-audit-refresh]')) {
+      clearTimeout(pending.get(state));
+      load();
+      return;
+    }
+    const typing = event.target === input && ['input','compositionend'].includes(event.type);
+    if (!clear && !typing && !(event.type === 'change' && event.target === select) &&
+        !(event.type === 'keydown' && event.target === input && event.key === 'Enter')) return;
+    if (clear) { select.value = 'q'; input.value = ''; }
+    state.field = select.value;
+    for (const key of Object.keys(fields)) state[key] = key === state.field ? input.value : '';
+    input.placeholder = fields[state.field][1];
+    if (state.field === 'operation') input.setAttribute('list', prefix+'Operations');
+    else input.removeAttribute('list');
+    state.page = 1;
+    clearTimeout(pending.get(state));
+    if (typing) pending.set(state, setTimeout(load, 220));
+    else { input.focus(); load(); }
   }
+  for (const type of ['click','input','change','keydown','compositionend']) document.addEventListener(type,searchAudit);
 
   const adminViewV60=adminView;
   adminView=function(){
@@ -72,14 +117,19 @@
 
   async function loadState(state,body){
     if(body)body.innerHTML='<tr><td colspan="8" class="empty-state">正在读取审计记录…</td></tr>';
-    const result=await api(`/api/audit?${params(state)}`);
+    const request = Symbol();
+    state.request = request;
+    let result;
+    try { result = await api(`/api/audit?${params(state)}`); }
+    catch (error) { if (state.request === request) throw error; return null; }
+    if (state.request !== request || !body.isConnected) return null;
     Object.assign(state,result,{items:result.items||[]});
     return state;
   }
 
   window.loadPersistentAudit=async function(){
     const body=document.querySelector('#auditRows');if(!body)return;
-    try{await loadState(auditState,body);renderAudit()}catch(cause){body.innerHTML=`<tr><td colspan="8" class="empty-state">审计读取失败：${e(cause.message)}</td></tr>`}
+    try{if (await loadState(auditState,body)) renderAudit()}catch(cause){body.innerHTML=`<tr><td colspan="8" class="empty-state">审计读取失败：${e(cause.message)}</td></tr>`}
   };
 
   function auditRow(item,index,prefix='audit'){
@@ -93,15 +143,23 @@
     if(storage){const persistent=auditState.storage==='database';storage.textContent=persistent?'数据库持久化':auditState.storage==='database-degraded'?'数据库降级 · 临时缓存':'临时保留';storage.className=persistent?'persistent':'temporary'}
     if(retention)retention.textContent=`当前记录保留 ${auditState.retentionDays} 天；归档记录保留 ${auditState.backRetentionDays} 天`;
     body.innerHTML=auditState.items.map((item,index)=>auditRow(item,index)).join('')||'<tr><td colspan="8" class="empty-state">没有匹配的审计记录</td></tr>';
-    updateFilterCount('audit',auditState);
+
     renderPagination(document.querySelector('#auditPagination'),auditState,'auditPageChange');
   };
 
-  function renderPagination(node,state,handler){
-    if(!node)return;const pages=Math.max(1,Math.ceil((state.total||0)/state.pageSize));
-    const start=Math.max(1,Math.min(state.page-2,pages-4)),end=Math.min(pages,start+4),numbers=[];
-    for(let page=start;page<=end;page++)numbers.push(`<button type="button" class="${page===state.page?'on':''}" ${page===state.page?'aria-current="page"':''} onclick="${handler}(${page-state.page})">${page}</button>`);
-    node.innerHTML=`<span>共 ${state.total||0} 条 · 每页 ${state.pageSize} 条</span><button type="button" title="首页" ${state.page<=1?'disabled':''} onclick="${handler}(${1-state.page})">«</button><button type="button" ${state.page<=1?'disabled':''} onclick="${handler}(-1)">上一页</button><div class="pagination-pages">${numbers.join('')}</div><button type="button" ${state.page>=pages?'disabled':''} onclick="${handler}(1)">下一页</button><button type="button" title="末页" ${state.page>=pages?'disabled':''} onclick="${handler}(${pages-state.page})">»</button>`;
+  function renderPagination(node,state,handler) {
+    if (!node) return;
+    const archive = state === archiveState;
+    renderListPager(node, {
+      total: state.total || 0, page: state.page, size: state.pageSize,
+      id: archive ? 'archiveAuditPageSize' : 'auditPageSize',
+      change: window[handler],
+      resize(size) {
+        state.pageSize = size;
+        state.page = 1;
+        (archive ? loadArchive : loadPersistentAudit)();
+      }
+    });
   }
   window.auditPageChange=offset=>{auditState.page=Math.max(1,auditState.page+offset);loadPersistentAudit()};
 
@@ -133,10 +191,10 @@
 
   async function loadArchive(){
     const body=archiveModal?.querySelector('#archiveAuditRows');if(!body)return;
-    try{await loadState(archiveState,body);body.innerHTML=archiveState.items.map((item,index)=>auditRow(item,index,'archive')).join('')||'<tr><td colspan="8" class="empty-state">没有匹配的归档审计</td></tr>';updateFilterCount('archiveAudit',archiveState);renderPagination(archiveModal.querySelector('#archiveAuditPagination'),archiveState,'archiveAuditPageChange')}catch(cause){body.innerHTML=`<tr><td colspan="8" class="empty-state">归档读取失败：${e(cause.message)}</td></tr>`}
+    try{if (!await loadState(archiveState,body)) return;body.innerHTML=archiveState.items.map((item,index)=>auditRow(item,index,'archive')).join('')||'<tr><td colspan="8" class="empty-state">没有匹配的归档审计</td></tr>';renderPagination(archiveModal.querySelector('#archiveAuditPagination'),archiveState,'archiveAuditPageChange')}catch(cause){body.innerHTML=`<tr><td colspan="8" class="empty-state">归档读取失败：${e(cause.message)}</td></tr>`}
   }
   function openArchive(){
-    if(archiveModal?.isConnected)return;archiveState=initialState('back');archiveModal=document.createElement('div');archiveModal.className='manage-modal archive-audit-modal';archiveModal.innerHTML=`<div class="manage-card archive-audit-card"><div class="manage-head"><div><h2>归档审计</h2><p>已清理或超过当前保留期的审计记录</p></div><button class="close" type="button">×</button></div>${filterBar('archiveAudit')}<div class="table-wrap"><table class="resource-table audit-table"><thead><tr><th>时间</th><th>用户 / 来源</th><th>操作类型</th><th>目标资源</th><th>集群 / 命名空间</th><th>结果</th><th>耗时</th><th>操作</th></tr></thead><tbody id="archiveAuditRows"><tr><td colspan="8" class="empty-state">正在读取归档审计…</td></tr></tbody></table></div><div class="pagination" id="archiveAuditPagination"></div><div class="form-footer"><button class="action-btn" id="archiveAuditExport" type="button">导出归档 CSV</button><button class="action-btn primary-action close" type="button">关闭</button></div></div>`;document.body.append(archiveModal);const close=()=>{archiveModal.remove();archiveModal=null};archiveModal.querySelectorAll('.close').forEach(button=>button.onclick=close);archiveModal.onclick=event=>{if(event.target===archiveModal)close()};archiveModal.querySelector('#archiveAuditRefresh').onclick=loadArchive;archiveModal.querySelector('#archiveAuditExport').onclick=()=>location.href=`/api/audit/export?${params(archiveState,true)}`;archiveModal.querySelector('#archiveAuditPageSize').onchange=event=>{archiveState.pageSize=Number(event.target.value)||10;archiveState.page=1};['Search','IP','Resource','Operation'].forEach(suffix=>{archiveModal.querySelector(`#archiveAudit${suffix}`).oninput=event=>{const key={Search:'q',IP:'ip',Resource:'resource',Operation:'operation'}[suffix];archiveState[key]=event.target.value;archiveState.page=1;updateFilterCount('archiveAudit',archiveState)}});loadArchive();
+    if(archiveModal?.isConnected)return;archiveState=initialState('back');archiveModal=document.createElement('div');archiveModal.className='manage-modal archive-audit-modal';archiveModal.innerHTML=`<div class="manage-card archive-audit-card"><div class="manage-head"><div><h2>归档审计</h2><p>已清理或超过当前保留期的审计记录</p></div><button class="close" type="button">×</button></div>${filterBar('archiveAudit')}<div class="table-wrap"><table class="resource-table audit-table"><thead><tr><th>时间</th><th>用户 / 来源</th><th>操作类型</th><th>目标资源</th><th>集群 / 命名空间</th><th>结果</th><th>耗时</th><th>操作</th></tr></thead><tbody id="archiveAuditRows"><tr><td colspan="8" class="empty-state">正在读取归档审计…</td></tr></tbody></table></div><div class="pagination" id="archiveAuditPagination"></div><div class="form-footer"><button class="action-btn" id="archiveAuditExport" type="button">导出归档 CSV</button><button class="action-btn primary-action close" type="button">关闭</button></div></div>`;document.body.append(archiveModal);const close=()=>{archiveModal.remove();archiveModal=null};archiveModal.querySelectorAll('.close').forEach(button=>button.onclick=close);archiveModal.onclick=event=>{if(event.target===archiveModal)close()};archiveModal.querySelector('#archiveAuditExport').onclick=()=>location.href=`/api/audit/export?${params(archiveState,true)}`;loadArchive();
   }
   window.archiveAuditPageChange=offset=>{archiveState.page=Math.max(1,archiveState.page+offset);loadArchive()};
 
@@ -144,11 +202,14 @@
     const modal=document.createElement('div');modal.className='manage-modal';modal.innerHTML=`<div class="manage-card audit-clear-card"><div class="manage-head"><div><h2>清理当前审计</h2><p>当前记录将转移到归档表，并继续保留 ${e(auditState.backRetentionDays)} 天。</p></div><button class="close" type="button">×</button></div><div class="platform-user-delete-warning"><b>操作本身会写入新的审计记录</b><span>输入 <code>清理审计</code> 确认；归档记录仍可从“关于平台”查询和导出。</span></div><label>确认文字<input id="auditClearConfirm" autocomplete="off" placeholder="清理审计"></label><div id="auditClearError" class="form-error hidden"></div><div class="form-footer"><button class="action-btn close" type="button">取消</button><button class="action-btn danger" id="auditClearSubmit" type="button" disabled>清理并归档</button></div></div>`;document.body.append(modal);const close=()=>modal.remove(),input=modal.querySelector('#auditClearConfirm'),submit=modal.querySelector('#auditClearSubmit');modal.querySelectorAll('.close').forEach(button=>button.onclick=close);modal.onclick=event=>{if(event.target===modal)close()};input.oninput=()=>submit.disabled=input.value!=='清理审计';submit.onclick=async()=>{submit.disabled=true;try{const result=await api('/api/audit/clear',{method:'POST',body:'{}'});close();auditState.page=1;await Promise.allSettled([loadPersistentAudit(),loadAuditPolicyCard()]);toast(`已归档 ${result.archived||0} 条审计记录`)}catch(cause){const error=modal.querySelector('#auditClearError');error.textContent=cause.message;error.classList.remove('hidden');submit.disabled=false}};setTimeout(()=>input.focus(),0);
   }
 
-  function applyFilter(prefix,state,load){state.page=1;load();document.querySelector(`#${prefix}FilterCount`)?.closest('details')?.removeAttribute('open')}
-  function clearFilter(prefix,state,load){['q','ip','resource','operation'].forEach(key=>state[key]='');state.page=1;['Search','IP','Resource','Operation'].forEach(suffix=>{const input=document.querySelector(`#${prefix}${suffix}`);if(input)input.value=''});updateFilterCount(prefix,state);load()}
-  document.addEventListener('click',event=>{const detail=event.target.closest('[data-audit-detail]');if(detail){const [source,index]=detail.dataset.auditDetail.split(':');openDetail((source==='archive'?archiveState:auditState).items[Number(index)]);return}const apply=event.target.closest('[data-audit-filter-apply]');if(apply){const archive=apply.dataset.auditFilterApply==='archiveAudit';applyFilter(apply.dataset.auditFilterApply,archive?archiveState:auditState,archive?loadArchive:loadPersistentAudit);return}const clear=event.target.closest('[data-audit-filter-clear]');if(clear){const archive=clear.dataset.auditFilterClear==='archiveAudit';clearFilter(clear.dataset.auditFilterClear,archive?archiveState:auditState,archive?loadArchive:loadPersistentAudit);return}if(event.target.id==='auditRefresh')loadPersistentAudit();if(event.target.id==='auditExport')location.href=`/api/audit/export?${params(auditState,true)}`});
-  document.addEventListener('change',event=>{if(event.target.id==='auditPageSize'){auditState.pageSize=Number(event.target.value)||10;auditState.page=1}});
-  document.addEventListener('input',event=>{const map={auditSearch:'q',auditIP:'ip',auditResource:'resource',auditOperation:'operation'},key=map[event.target.id];if(key){auditState[key]=event.target.value;auditState.page=1;updateFilterCount('audit',auditState)}});
+  document.addEventListener('click', event => {
+    const detail = event.target.closest('[data-audit-detail]');
+    if (detail) {
+      const [source,index] = detail.dataset.auditDetail.split(':');
+      openDetail((source === 'archive' ? archiveState : auditState).items[Number(index)]);
+    }
+    if (event.target.id === 'auditExport') location.href = `/api/audit/export?${params(auditState,true)}`;
+  });
 
   const loadAdminV60=loadAdmin;loadAdmin=async function(){await loadAdminV60();ensureAuditManagement();if((localStorage.getItem('kubemanager.adminTab')||'status')==='audit')await loadPersistentAudit()};
   const activateAdminPaneV60=window.activateAdminPane;window.activateAdminPane=function(tab){activateAdminPaneV60?.(tab);const selected=tab||localStorage.getItem('kubemanager.adminTab')||'status';if(selected==='audit')loadPersistentAudit();if(selected==='status'){ensureAuditManagement();loadAuditPolicyCard()}};

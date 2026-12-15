@@ -224,6 +224,10 @@ func authChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	identity, _ := r.Context().Value(authContextKey{}).(platformIdentity)
+	if identity.Source == "oidc" {
+		http.Error(w, "请在身份提供商修改密码", 403)
+		return
+	}
 	var input struct {
 		CurrentPassword string `json:"currentPassword"`
 		NewPassword     string `json:"newPassword"`
@@ -392,6 +396,10 @@ func platformUserSecurityAction(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.URL.Path {
 	case "/api/platform-users/reset-password":
+		if user.Source == "oidc" {
+			http.Error(w, "外部账号不支持重置本地密码", 403)
+			return
+		}
 		var input struct {
 			Password           string `json:"password"`
 			MustChangePassword *bool  `json:"mustChangePassword"`

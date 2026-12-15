@@ -87,15 +87,16 @@
       pagination.className = 'network-pagination-v70 resource-pager-v65';
       panel.append(pagination);
     }
-    pagination.innerHTML = `<span>共 ${rows.length} 项</span><label>每页<select aria-label="每页资源数">${pageSizes.map(size=>`<option value="${size}" ${size===state.size?'selected':''}>${size}</option>`).join('')}</select></label><button class="action-btn" type="button" data-page="prev" ${state.page<=1?'disabled':''}>上一页</button><b>${state.page} / ${pages}</b><button class="action-btn" type="button" data-page="next" ${state.page>=pages?'disabled':''}>下一页</button>`;
-    pagination.querySelector('[data-page="prev"]').onclick = () => { state.page -= 1; enhanceNetworkList(); };
-    pagination.querySelector('[data-page="next"]').onclick = () => { state.page += 1; enhanceNetworkList(); };
-    pagination.querySelector('select').onchange = event => {
-      state.size = Number(event.target.value) || 10;
-      state.page = 1;
-      localStorage.setItem(`kubemanager.networkPageSize.${stateKey()}`, String(state.size));
-      enhanceNetworkList();
-    };
+    renderListPager(pagination, {
+      total: rows.length, page: state.page, size: state.size, id: 'networkPageSize',
+      change(delta) { state.page += delta; enhanceNetworkList(); },
+      resize(size) {
+        state.size = size;
+        state.page = 1;
+        localStorage.setItem(`kubemanager.networkPageSize.${stateKey()}`, String(size));
+        enhanceNetworkList();
+      }
+    });
   }
 
   function compactMenus(root) {

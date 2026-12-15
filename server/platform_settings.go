@@ -63,68 +63,70 @@ var defaultGPULabelRules = []gpuLabelRule{
 }
 
 type platformIdentityProviderInput struct {
-	Name                  string `json:"name"`
-	Type                  string `json:"type"`
-	Enabled               bool   `json:"enabled"`
-	Endpoint              string `json:"endpoint"`
-	Issuer                string `json:"issuer"`
-	ClientID              string `json:"clientId"`
-	ClientSecret          string `json:"clientSecret"`
-	RedirectURL           string `json:"redirectUrl"`
-	AuthorizationEndpoint string `json:"authorizationEndpoint"`
-	TokenEndpoint         string `json:"tokenEndpoint"`
-	UserInfoEndpoint      string `json:"userinfoEndpoint"`
-	JWKSURI               string `json:"jwksUri"`
-	LogoutEndpoint        string `json:"logoutEndpoint"`
-	Scopes                string `json:"scopes"`
-	UsernameClaim         string `json:"usernameClaim"`
-	EmailClaim            string `json:"emailClaim"`
-	GroupsClaim           string `json:"groupsClaim"`
-	BaseDN                string `json:"baseDn"`
-	BindDN                string `json:"bindDn"`
-	UsernameAttribute     string `json:"usernameAttribute"`
-	EmailAttribute        string `json:"emailAttribute"`
-	UserSearchFilter      string `json:"userSearchFilter"`
-	GroupBaseDN           string `json:"groupBaseDn"`
-	GroupSearchFilter     string `json:"groupSearchFilter"`
-	GroupNameAttribute    string `json:"groupNameAttribute"`
-	StartTLS              bool   `json:"startTls"`
-	InsecureSkipTLS       bool   `json:"insecureSkipTls"`
-	SSOMode               string `json:"ssoMode"`
+	Name                  string            `json:"name"`
+	Type                  string            `json:"type"`
+	Enabled               bool              `json:"enabled"`
+	Endpoint              string            `json:"endpoint"`
+	Issuer                string            `json:"issuer"`
+	ClientID              string            `json:"clientId"`
+	ClientSecret          string            `json:"clientSecret"`
+	RedirectURL           string            `json:"redirectUrl"`
+	AuthorizationEndpoint string            `json:"authorizationEndpoint"`
+	TokenEndpoint         string            `json:"tokenEndpoint"`
+	UserInfoEndpoint      string            `json:"userinfoEndpoint"`
+	JWKSURI               string            `json:"jwksUri"`
+	LogoutEndpoint        string            `json:"logoutEndpoint"`
+	Scopes                string            `json:"scopes"`
+	UsernameClaim         string            `json:"usernameClaim"`
+	EmailClaim            string            `json:"emailClaim"`
+	GroupsClaim           string            `json:"groupsClaim"`
+	BaseDN                string            `json:"baseDn"`
+	BindDN                string            `json:"bindDn"`
+	UsernameAttribute     string            `json:"usernameAttribute"`
+	EmailAttribute        string            `json:"emailAttribute"`
+	UserSearchFilter      string            `json:"userSearchFilter"`
+	GroupBaseDN           string            `json:"groupBaseDn"`
+	GroupSearchFilter     string            `json:"groupSearchFilter"`
+	GroupNameAttribute    string            `json:"groupNameAttribute"`
+	StartTLS              bool              `json:"startTls"`
+	InsecureSkipTLS       bool              `json:"insecureSkipTls"`
+	GroupMapping          map[string]string `json:"groupMapping,omitempty"`
+	SSOMode               string            `json:"ssoMode"`
 }
 
 type platformIdentityProvider struct {
-	ID                    string `json:"id"`
-	Name                  string `json:"name"`
-	Type                  string `json:"type"`
-	Enabled               bool   `json:"enabled"`
-	Endpoint              string `json:"endpoint,omitempty"`
-	Issuer                string `json:"issuer,omitempty"`
-	ClientID              string `json:"clientId,omitempty"`
-	RedirectURL           string `json:"redirectUrl,omitempty"`
-	AuthorizationEndpoint string `json:"authorizationEndpoint,omitempty"`
-	TokenEndpoint         string `json:"tokenEndpoint,omitempty"`
-	UserInfoEndpoint      string `json:"userinfoEndpoint,omitempty"`
-	JWKSURI               string `json:"jwksUri,omitempty"`
-	LogoutEndpoint        string `json:"logoutEndpoint,omitempty"`
-	Scopes                string `json:"scopes,omitempty"`
-	UsernameClaim         string `json:"usernameClaim,omitempty"`
-	EmailClaim            string `json:"emailClaim,omitempty"`
-	GroupsClaim           string `json:"groupsClaim,omitempty"`
-	BaseDN                string `json:"baseDn,omitempty"`
-	BindDN                string `json:"bindDn,omitempty"`
-	UsernameAttribute     string `json:"usernameAttribute,omitempty"`
-	EmailAttribute        string `json:"emailAttribute,omitempty"`
-	UserSearchFilter      string `json:"userSearchFilter,omitempty"`
-	GroupBaseDN           string `json:"groupBaseDn,omitempty"`
-	GroupSearchFilter     string `json:"groupSearchFilter,omitempty"`
-	GroupNameAttribute    string `json:"groupNameAttribute,omitempty"`
-	StartTLS              bool   `json:"startTls"`
-	InsecureSkipTLS       bool   `json:"insecureSkipTls"`
-	SSOMode               string `json:"ssoMode,omitempty"`
-	SecretConfigured      bool   `json:"secretConfigured"`
-	CreatedAt             string `json:"createdAt,omitempty"`
-	UpdatedAt             string `json:"updatedAt,omitempty"`
+	ID                    string            `json:"id"`
+	Name                  string            `json:"name"`
+	Type                  string            `json:"type"`
+	Enabled               bool              `json:"enabled"`
+	Endpoint              string            `json:"endpoint,omitempty"`
+	Issuer                string            `json:"issuer,omitempty"`
+	ClientID              string            `json:"clientId,omitempty"`
+	RedirectURL           string            `json:"redirectUrl,omitempty"`
+	AuthorizationEndpoint string            `json:"authorizationEndpoint,omitempty"`
+	TokenEndpoint         string            `json:"tokenEndpoint,omitempty"`
+	UserInfoEndpoint      string            `json:"userinfoEndpoint,omitempty"`
+	JWKSURI               string            `json:"jwksUri,omitempty"`
+	LogoutEndpoint        string            `json:"logoutEndpoint,omitempty"`
+	Scopes                string            `json:"scopes,omitempty"`
+	UsernameClaim         string            `json:"usernameClaim,omitempty"`
+	EmailClaim            string            `json:"emailClaim,omitempty"`
+	GroupsClaim           string            `json:"groupsClaim,omitempty"`
+	BaseDN                string            `json:"baseDn,omitempty"`
+	BindDN                string            `json:"bindDn,omitempty"`
+	UsernameAttribute     string            `json:"usernameAttribute,omitempty"`
+	EmailAttribute        string            `json:"emailAttribute,omitempty"`
+	UserSearchFilter      string            `json:"userSearchFilter,omitempty"`
+	GroupBaseDN           string            `json:"groupBaseDn,omitempty"`
+	GroupSearchFilter     string            `json:"groupSearchFilter,omitempty"`
+	GroupNameAttribute    string            `json:"groupNameAttribute,omitempty"`
+	StartTLS              bool              `json:"startTls"`
+	InsecureSkipTLS       bool              `json:"insecureSkipTls"`
+	GroupMapping          map[string]string `json:"groupMapping,omitempty"`
+	SSOMode               string            `json:"ssoMode,omitempty"`
+	SecretConfigured      bool              `json:"secretConfigured"`
+	CreatedAt             string            `json:"createdAt,omitempty"`
+	UpdatedAt             string            `json:"updatedAt,omitempty"`
 }
 
 func migratePlatformSettings(ctx context.Context) error {
@@ -229,6 +231,7 @@ func migratePlatformSettings(ctx context.Context) error {
 		return fmt.Errorf("read legacy GPU label rules: %w", err)
 	}
 	identityProviderColumns := []string{
+		`ALTER TABLE platform_identity_providers ADD COLUMN oidc_mapping TEXT NULL`,
 		`ALTER TABLE platform_identity_providers ADD COLUMN redirect_url VARCHAR(2048) NOT NULL DEFAULT ''`,
 		`ALTER TABLE platform_identity_providers ADD COLUMN authorization_endpoint VARCHAR(2048) NOT NULL DEFAULT ''`,
 		`ALTER TABLE platform_identity_providers ADD COLUMN token_endpoint VARCHAR(2048) NOT NULL DEFAULT ''`,
@@ -630,6 +633,14 @@ func normalizeIdentityProvider(input platformIdentityProviderInput) (platformIde
 			return input, err
 		}
 		if input.Type == "oidc" {
+			if len(input.GroupMapping) > 0 {
+				if !validOIDCCallback(input.RedirectURL) {
+					return input, errors.New("请使用自动生成的 OIDC 回调路径和 HTTPS 地址，本机调试可使用 HTTP")
+				}
+				if input.InsecureSkipTLS {
+					return input, errors.New("OIDC 登录必须校验 TLS 证书")
+				}
+			}
 			if err := validateIdentityHTTPSURL("OIDC Issuer", input.Issuer, true); err != nil {
 				return input, err
 			}
@@ -770,6 +781,7 @@ func decryptPlatformCredential(cipherText string) (string, error) {
 func scanIdentityProvider(row scanner) (platformIdentityProvider, string, error) {
 	var item platformIdentityProvider
 	var enabled, startTLS, insecureSkipTLS int
+	var mapping sql.NullString
 	var secret string
 	var created, updated int64
 	err := row.Scan(
@@ -777,10 +789,15 @@ func scanIdentityProvider(row scanner) (platformIdentityProvider, string, error)
 		&item.BaseDN, &item.BindDN, &item.UsernameAttribute, &item.Scopes, &item.SSOMode,
 		&item.RedirectURL, &item.AuthorizationEndpoint, &item.TokenEndpoint, &item.UserInfoEndpoint, &item.JWKSURI, &item.LogoutEndpoint,
 		&item.UsernameClaim, &item.EmailClaim, &item.GroupsClaim, &item.EmailAttribute, &item.UserSearchFilter,
-		&item.GroupBaseDN, &item.GroupSearchFilter, &item.GroupNameAttribute, &startTLS, &insecureSkipTLS, &created, &updated,
+		&item.GroupBaseDN, &item.GroupSearchFilter, &item.GroupNameAttribute, &startTLS, &insecureSkipTLS, &created, &updated, &mapping,
 	)
 	if err != nil {
 		return item, "", err
+	}
+	if mapping.Valid {
+		if err := json.Unmarshal([]byte(mapping.String), &item.GroupMapping); err != nil {
+			return item, "", err
+		}
 	}
 	item.Enabled = enabled != 0
 	item.StartTLS = startTLS != 0
@@ -790,7 +807,7 @@ func scanIdentityProvider(row scanner) (platformIdentityProvider, string, error)
 	return item, secret, nil
 }
 
-const identityProviderColumns = `id,name,provider_type,enabled,endpoint,issuer,client_id,client_secret,base_dn,bind_dn,username_attribute,scopes,sso_mode,redirect_url,authorization_endpoint,token_endpoint,userinfo_endpoint,jwks_uri,logout_endpoint,username_claim,email_claim,groups_claim,email_attribute,user_search_filter,group_base_dn,group_search_filter,group_name_attribute,start_tls,insecure_skip_tls,created_at,updated_at`
+const identityProviderColumns = `id,name,provider_type,enabled,endpoint,issuer,client_id,client_secret,base_dn,bind_dn,username_attribute,scopes,sso_mode,redirect_url,authorization_endpoint,token_endpoint,userinfo_endpoint,jwks_uri,logout_endpoint,username_claim,email_claim,groups_claim,email_attribute,user_search_filter,group_base_dn,group_search_filter,group_name_attribute,start_tls,insecure_skip_tls,created_at,updated_at,oidc_mapping`
 
 func findIdentityProvider(ctx context.Context, id string) (platformIdentityProvider, string, error) {
 	return scanIdentityProvider(platformDB.QueryRowContext(ctx, bindSQL(`SELECT `+identityProviderColumns+` FROM platform_identity_providers WHERE id=?`), id))
@@ -828,6 +845,7 @@ func platformIdentityProvidersAPI(w http.ResponseWriter, r *http.Request) {
 			respond(w, http.StatusBadRequest, commandResult{Error: err.Error()})
 			return
 		}
+		mapping, _ := json.Marshal(normalized.GroupMapping)
 		now := time.Now().UnixMilli()
 		if r.Method == http.MethodPost {
 			id := "idp-" + randomID()
@@ -836,12 +854,12 @@ func platformIdentityProvidersAPI(w http.ResponseWriter, r *http.Request) {
 				respond(w, http.StatusInternalServerError, commandResult{Error: "身份提供商凭据加密失败: " + encryptionErr.Error()})
 				return
 			}
-			_, err = platformDB.ExecContext(r.Context(), bindSQL(`INSERT INTO platform_identity_providers (`+identityProviderColumns+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`),
+			_, err = platformDB.ExecContext(r.Context(), bindSQL(`INSERT INTO platform_identity_providers (`+identityProviderColumns+`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`),
 				id, normalized.Name, normalized.Type, boolInt(normalized.Enabled), normalized.Endpoint, normalized.Issuer, normalized.ClientID, encryptedSecret,
 				normalized.BaseDN, normalized.BindDN, normalized.UsernameAttribute, normalized.Scopes, normalized.SSOMode,
 				normalized.RedirectURL, normalized.AuthorizationEndpoint, normalized.TokenEndpoint, normalized.UserInfoEndpoint, normalized.JWKSURI, normalized.LogoutEndpoint,
 				normalized.UsernameClaim, normalized.EmailClaim, normalized.GroupsClaim, normalized.EmailAttribute, normalized.UserSearchFilter,
-				normalized.GroupBaseDN, normalized.GroupSearchFilter, normalized.GroupNameAttribute, boolInt(normalized.StartTLS), boolInt(normalized.InsecureSkipTLS), now, now,
+				normalized.GroupBaseDN, normalized.GroupSearchFilter, normalized.GroupNameAttribute, boolInt(normalized.StartTLS), boolInt(normalized.InsecureSkipTLS), now, now, string(mapping),
 			)
 			if err == nil {
 				respond(w, http.StatusCreated, map[string]any{"ok": true, "id": id})
@@ -863,12 +881,12 @@ func platformIdentityProvidersAPI(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 			}
-			_, err = platformDB.ExecContext(r.Context(), bindSQL(`UPDATE platform_identity_providers SET name=?,provider_type=?,enabled=?,endpoint=?,issuer=?,client_id=?,client_secret=?,base_dn=?,bind_dn=?,username_attribute=?,scopes=?,sso_mode=?,redirect_url=?,authorization_endpoint=?,token_endpoint=?,userinfo_endpoint=?,jwks_uri=?,logout_endpoint=?,username_claim=?,email_claim=?,groups_claim=?,email_attribute=?,user_search_filter=?,group_base_dn=?,group_search_filter=?,group_name_attribute=?,start_tls=?,insecure_skip_tls=?,updated_at=? WHERE id=?`),
+			_, err = platformDB.ExecContext(r.Context(), bindSQL(`UPDATE platform_identity_providers SET name=?,provider_type=?,enabled=?,endpoint=?,issuer=?,client_id=?,client_secret=?,base_dn=?,bind_dn=?,username_attribute=?,scopes=?,sso_mode=?,redirect_url=?,authorization_endpoint=?,token_endpoint=?,userinfo_endpoint=?,jwks_uri=?,logout_endpoint=?,username_claim=?,email_claim=?,groups_claim=?,email_attribute=?,user_search_filter=?,group_base_dn=?,group_search_filter=?,group_name_attribute=?,start_tls=?,insecure_skip_tls=?,updated_at=?,oidc_mapping=? WHERE id=?`),
 				normalized.Name, normalized.Type, boolInt(normalized.Enabled), normalized.Endpoint, normalized.Issuer, normalized.ClientID, normalized.ClientSecret,
 				normalized.BaseDN, normalized.BindDN, normalized.UsernameAttribute, normalized.Scopes, normalized.SSOMode,
 				normalized.RedirectURL, normalized.AuthorizationEndpoint, normalized.TokenEndpoint, normalized.UserInfoEndpoint, normalized.JWKSURI, normalized.LogoutEndpoint,
 				normalized.UsernameClaim, normalized.EmailClaim, normalized.GroupsClaim, normalized.EmailAttribute, normalized.UserSearchFilter,
-				normalized.GroupBaseDN, normalized.GroupSearchFilter, normalized.GroupNameAttribute, boolInt(normalized.StartTLS), boolInt(normalized.InsecureSkipTLS), now, id,
+				normalized.GroupBaseDN, normalized.GroupSearchFilter, normalized.GroupNameAttribute, boolInt(normalized.StartTLS), boolInt(normalized.InsecureSkipTLS), now, string(mapping), id,
 			)
 			if err == nil {
 				respond(w, http.StatusOK, map[string]any{"ok": true})
@@ -923,9 +941,9 @@ func platformIdentityProviderTestAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, map[string]any{
 		"ok":        true,
-		"supported": false,
+		"supported": item.Type == "oidc",
 		"status":    "configuration-validated",
 		"provider":  item.Type,
-		"message":   "配置字段校验通过；当前版本尚未启用该协议的真实登录与远端连接测试",
+		"message":   "配置字段校验通过，未验证远端登录",
 	})
 }

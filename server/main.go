@@ -222,6 +222,7 @@ func main() {
 	mux.HandleFunc("/api/node", nodeAction)
 	mux.HandleFunc("/api/terminal", terminal)
 	mux.HandleFunc("/api/cluster-terminal", clusterTerminal)
+	mux.HandleFunc("/api/platform-plugins", platformPluginsAPI)
 	mux.HandleFunc("/api/complete", completeContainer)
 	mux.HandleFunc("/api/file", containerFile)
 	mux.HandleFunc("/api/files", containerFiles)
@@ -230,7 +231,7 @@ func main() {
 	registerHelmCatalog(mux)
 	registerMetricsSnapshot(mux)
 	mux.HandleFunc("/forward/", portForwardProxy)
-	mux.HandleFunc("/", static)
+	mux.Handle("/", webHandler(staticRoot))
 	s := &http.Server{Addr: ":8080", Handler: authMiddleware(requestLog(mux)), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 11 * time.Minute}
 	log.Println("kubemanager listening on :8080")
 	log.Fatal(s.ListenAndServe())
@@ -734,7 +735,7 @@ func staticCacheControl(p string) string {
 	}
 	// Incremental assets carry a version suffix (-v84.js). Their name changes
 	// with their content, so they are safe to cache for a year.
-	if versionedStatic.MatchString(base) {
+	if versionedStatic.MatchString(base) || bundleName.MatchString(base) {
 		return "public, max-age=31536000, immutable"
 	}
 	return "public, max-age=600"
@@ -757,9 +758,10 @@ func staticWantsGzip(r *http.Request) bool {
 			continue
 		}
 		for _, param := range fields[1:] {
-			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(param)), "q=0") &&
-				!strings.HasPrefix(strings.ToLower(strings.TrimSpace(param)), "q=0.") {
-				return false
+			key, value, ok := strings.Cut(param, "=")
+			if ok && strings.EqualFold(strings.TrimSpace(key), "q") {
+				q, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+				return err == nil && q > 0 && q <= 1
 			}
 		}
 		return true
@@ -807,19 +809,26 @@ func static(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	serveAsset(w, r, p, b, staticETag(b))
+}
+
+func serveAsset(w http.ResponseWriter, r *http.Request, p string, b []byte, etag string) {
 	contentType := mime.TypeByExtension(filepath.Ext(p))
 	if contentType != "" {
 		w.Header().Set("Content-Type", contentType)
 	}
-	etag := staticETag(b)
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", staticCacheControl(p))
+	compressible := staticGzipAllowed(contentType, len(b))
+	if compressible {
+		w.Header().Set("Vary", "Accept-Encoding")
+	}
 	if staticETagMatches(r.Header.Get("If-None-Match"), etag) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
 	body := b
-	if staticGzipAllowed(contentType, len(b)) && staticWantsGzip(r) {
+	if compressible && staticWantsGzip(r) {
 		key := p + "|" + etag
 		cached, ok := staticGzipCache.Load(key)
 		if !ok {
@@ -828,7 +837,6 @@ func static(w http.ResponseWriter, r *http.Request) {
 		}
 		body = cached.([]byte)
 		w.Header().Set("Content-Encoding", "gzip")
-		w.Header().Set("Vary", "Accept-Encoding")
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	if r.Method == http.MethodHead {

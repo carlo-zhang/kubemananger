@@ -35,9 +35,12 @@
     const pageCount = Math.max(1,Math.ceil(filtered.length/rolePageSize)); rolePage=Math.min(rolePage,pageCount);
     const offset=(rolePage-1)*rolePageSize, pageItems=filtered.slice(offset,offset+rolePageSize);
     const rows=pageItems.map(role => `<details class="platform-role-card ${role.builtIn?'built-in':''}"><summary><div class="role-card-head"><div><b>${e(role.name)}</b><code>${e(role.id)}</code></div><div class="role-summary-meta"><span class="platform-role role-${e(role.baseRole)}">${e(baseNames[role.baseRole]||role.baseRole)}</span><span>${role.modules?.length||0} 个模块</span><span>${role.builtIn?'内置':'自定义'}</span><i>⌄</i></div></div></summary><div class="platform-role-card-body"><p>${e(role.description||'未填写说明')}</p><div class="role-module-list">${(role.modules||[]).map(id=>`<span>${e(moduleName(id))}</span>`).join('')}</div><div class="role-card-foot"><small>${role.builtIn?'内置角色 · 不可修改':'自定义角色'}</small>${role.builtIn?'':`<div class="row-actions"><button onclick="openPlatformRoleForm('${e(role.id)}')">编辑</button><button class="danger" onclick="deletePlatformRole('${e(role.id)}')">删除</button></div>`}</div></div></details>`).join('');
-    box.innerHTML=`<div class="platform-role-list">${rows||'<div class="empty-state">没有匹配的角色</div>'}</div><div class="pagination role-pagination"><span>共 ${filtered.length} 条</span><label>每页 <select data-role-page-size><option value="10" ${rolePageSize===10?'selected':''}>10</option><option value="20" ${rolePageSize===20?'selected':''}>20</option><option value="50" ${rolePageSize===50?'selected':''}>50</option></select></label><button data-role-page="prev" ${rolePage<=1?'disabled':''}>上一页</button><b>${rolePage} / ${pageCount}</b><button data-role-page="next" ${rolePage>=pageCount?'disabled':''}>下一页</button></div>`;
-    box.querySelector('[data-role-page-size]').onchange=event=>{rolePageSize=Number(event.currentTarget.value)||10;rolePage=1;renderRoles()};
-    box.querySelectorAll('[data-role-page]').forEach(button=>button.onclick=()=>{rolePage+=button.dataset.rolePage==='next'?1:-1;renderRoles()});
+    box.innerHTML=`<div class="platform-role-list">${rows||'<div class="empty-state">没有匹配的角色</div>'}</div><div class="role-pagination"></div>`;
+    renderListPager(box.querySelector('.role-pagination'), {
+      total: filtered.length, page: rolePage, size: rolePageSize, id: 'roleListPageSize',
+      change(delta) { rolePage += delta; renderRoles(); },
+      resize(size) { rolePageSize = size; rolePage = 1; renderRoles(); }
+    });
   }
 
   window.platformRoleFilterV78 = () => ({scope: roleScope, query});

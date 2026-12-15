@@ -94,9 +94,10 @@ type managedClusterInfo struct {
 
 type storedClusterSecret struct {
 	Metadata struct {
-		Name        string            `json:"name"`
-		Labels      map[string]string `json:"labels"`
-		Annotations map[string]string `json:"annotations"`
+		ResourceVersion string            `json:"resourceVersion"`
+		Name            string            `json:"name"`
+		Labels          map[string]string `json:"labels"`
+		Annotations     map[string]string `json:"annotations"`
 	} `json:"metadata"`
 	Data map[string]string `json:"data"`
 }
@@ -436,7 +437,23 @@ func clusterConnectionTest(w http.ResponseWriter, r *http.Request) {
 }
 
 func listManagedClusters(w http.ResponseWriter, r *http.Request) {
-	items := []managedClusterInfo{inspectCluster(managementKubeconfig, "in-cluster", strings.TrimSpace(os.Getenv("KUBEMANAGER_CLUSTER_NAME")), strings.TrimSpace(os.Getenv("KUBEMANAGER_CLUSTER_ENV")), "in-cluster", "ServiceAccount")}
+	identity, _ := r.Context().Value(authContextKey{}).(platformIdentity)
+	force := r.URL.Query().Get("refresh") == "1"
+	items := []managedClusterInfo{}
+	if clusterPermissionAllows(identity, "in-cluster") {
+		items = append(items, clusterHealth.get("in-cluster", "", force, func() managedClusterInfo {
+			return inspectCluster(managementKubeconfig, "in-cluster", os.Getenv("KUBEMANAGER_CLUSTER_NAME"), os.Getenv("KUBEMANAGER_CLUSTER_ENV"), "in-cluster", "ServiceAccount")
+		}))
+	}
+	enabled, err := platformPluginEnabled(r.Context(), "multi-cluster")
+	if err != nil {
+		respond(w, http.StatusServiceUnavailable, commandResult{Error: "无法读取插件状态"})
+		return
+	}
+	if !enabled {
+		respond(w, http.StatusOK, items)
+		return
+	}
 	result := runManagement("kubectl", []string{"get", "secrets", "-n", "kubemanager-system", "-l", clusterSecretLabel + "=true", "-o", "json"}, nil)
 	if result.OK {
 		var list struct {
@@ -446,20 +463,22 @@ func listManagedClusters(w http.ResponseWriter, r *http.Request) {
 			extra := make([]managedClusterInfo, len(list.Items))
 			var wait sync.WaitGroup
 			for index, secret := range list.Items {
-				index, secret := index, secret
+				id := secret.Metadata.Labels["kubemanager.io/cluster-id"]
+				if !clusterIDPattern.MatchString(id) || id == "in-cluster" || !clusterPermissionAllows(identity, id) {
+					continue
+				}
+				name, env, contextName := annotation(secret, "name", id), annotation(secret, "environment", "未分组"), annotation(secret, "context", "—")
+				version := secret.Metadata.ResourceVersion
 				wait.Add(1)
 				go func() {
 					defer wait.Done()
-					id := secret.Metadata.Labels["kubemanager.io/cluster-id"]
-					if !clusterIDPattern.MatchString(id) {
-						return
-					}
-					path, err := kubeconfigForCluster(id)
-					if err != nil {
-						extra[index] = managedClusterInfo{ID: id, Name: annotation(secret, "name", id), Environment: annotation(secret, "environment", "未分组"), Context: annotation(secret, "context", "—"), Status: "unavailable", Source: "Secret", Error: err.Error()}
-						return
-					}
-					extra[index] = inspectCluster(path, id, annotation(secret, "name", id), annotation(secret, "environment", "未分组"), annotation(secret, "context", "—"), "Secret")
+					extra[index] = clusterHealth.get(id, version, force, func() managedClusterInfo {
+						path, err := kubeconfigForCluster(id)
+						if err != nil {
+							return managedClusterInfo{ID: id, Name: name, Environment: env, Context: contextName, Status: "unavailable", Source: "Secret", Error: err.Error()}
+						}
+						return inspectCluster(path, id, name, env, contextName, "Secret")
+					})
 				}()
 			}
 			wait.Wait()
@@ -470,7 +489,6 @@ func listManagedClusters(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	identity, _ := r.Context().Value(authContextKey{}).(platformIdentity)
 	items = filterManagedClustersForIdentity(items, identity)
 	respond(w, http.StatusOK, items)
 }
@@ -587,6 +605,7 @@ func upsertManagedCluster(w http.ResponseWriter, r *http.Request) {
 		respond(w, http.StatusInternalServerError, commandResult{Error: err.Error()})
 		return
 	}
+	clusterHealth.invalidate(input.ID)
 	clearClusterRuntimeCaches(input.ID)
 	info := inspectCluster(path, input.ID, input.Name, input.Environment, contextName, "Secret")
 	respond(w, http.StatusOK, map[string]any{"ok": true, "cluster": info})
@@ -610,6 +629,7 @@ func deleteManagedCluster(w http.ResponseWriter, r *http.Request) {
 	if path != "" {
 		_ = os.Remove(path)
 	}
+	clusterHealth.invalidate(id)
 	clearClusterRuntimeCaches(id)
 	respond(w, http.StatusOK, commandResult{OK: true, Output: "集群已移除"})
 }

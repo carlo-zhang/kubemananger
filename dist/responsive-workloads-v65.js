@@ -39,6 +39,12 @@
   if (!filterModes.has(filterMode)) filterMode = 'all';
   let filterValue = localStorage.getItem('kubemanager.workloadFilterValue.v69');
   if (filterValue === null) filterValue = workloadSearch || '';
+  // Earlier versions stored the status code in the keyword field.
+  let statusValue = localStorage.getItem('kubemanager.workloadStatusValue') ?? '';
+  if (filterMode === 'status' && localStorage.getItem('kubemanager.workloadStatusValue') === null) {
+    statusValue = filterValue;
+    filterValue = '';
+  }
   let visibleColumns = loadColumnSettings();
   let metricsSnapshot = null;
   let metricsCluster = '';
@@ -61,7 +67,8 @@
     localStorage.setItem('kubemanager.workloadFilterMode.v69', filterMode);
     localStorage.setItem('kubemanager.workloadFilterValue.v69', filterValue);
     workloadSearch = filterMode === 'name' ? filterValue : '';
-    workloadStatus = filterMode === 'status' ? (filterValue || 'all') : 'all';
+    localStorage.setItem('kubemanager.workloadStatusValue', statusValue);
+    workloadStatus = filterMode === 'status' ? (statusValue || 'all') : 'all';
     persistWorkloadFilters?.();
   }
 
@@ -161,10 +168,10 @@
   }
 
   function statusOptions() {
-    if (workloadKind === 'pods') return [['', '全部状态'], ['Running', 'Running'], ['Pending', 'Pending'], ['Succeeded', 'Succeeded'], ['Failed', 'Failed'], ['Unknown', 'Unknown']];
+    if (workloadKind === 'pods') return [['', '全部状态'], ['Running', '运行中'], ['Pending', '等待中'], ['Succeeded', '已完成'], ['Failed', '失败'], ['Unknown', '未知']];
     if (workloadKind === 'jobs.batch') return [['', '全部状态'], ['Running', '执行中'], ['Pending', '等待调度'], ['Completed', '已完成'], ['Suspended', '已暂停'], ['Failed', '执行失败']];
     if (workloadKind === 'cronjobs.batch') return [['', '全部状态'], ['Ready', '等待调度'], ['Running', '正在执行'], ['Pending', '尚未调度'], ['Suspended', '已暂停'], ['Failed', '最近失败']];
-    return [['', '全部状态'], ['Healthy', 'Ready'], ['Progressing', '更新中 / 异常'], ['Stopped', '已停止']];
+    return [['', '全部状态'], ['Healthy', '运行中'], ['Progressing', '更新中 / 异常'], ['Stopped', '已停止']];
   }
 
   function imagesFor(key, resource) {
@@ -347,10 +354,11 @@
     }
     return resources.filter(resource => {
       if (workloadNamespace !== 'all' && ns(resource) !== workloadNamespace) return false;
+      if (filterMode === 'status' && statusValue && stateFor(workloadKind, resource).code !== statusValue) return false;
       const query = filterValue.trim().toLowerCase();
       if (!query) return true;
       const pods = relatedPods(workloadKind, resource);
-      if (filterMode === 'all') {
+      if (filterMode === 'all' || filterMode === 'status') {
         const state = stateFor(workloadKind, resource);
         const metadata = templateMetadata(workloadKind, resource);
         const values = [
@@ -363,7 +371,6 @@
         return values.some(value => String(value || '').toLowerCase().includes(query));
       }
       if (filterMode === 'name') return String(resource.metadata?.name || '').toLowerCase().includes(query);
-      if (filterMode === 'status') return stateFor(workloadKind, resource).code.toLowerCase() === query;
       if (filterMode === 'node') return pods.some(pod => String(pod.spec?.nodeName || '').toLowerCase().includes(query));
       if (filterMode === 'podIP') return pods.some(pod => String(pod.status?.podIP || '').toLowerCase().includes(query));
       if (filterMode === 'image') return imagesFor(workloadKind, resource).some(image => image.toLowerCase().includes(query));
@@ -501,7 +508,10 @@
     }
     window.installWorkloadBatchMenuV47?.();
     const pager = document.querySelector('#workloadPagerV65');
-    if (pager) pager.innerHTML = `<span>共 ${rows.length} 项</span><label>每页<select onchange="workloadPageSizeV65(this.value)">${[10,20,50,100].map(size => `<option value="${size}" ${size === workloadPageSize ? 'selected' : ''}>${size}</option>`).join('')}</select></label><button class="action-btn" type="button" ${workloadPage <= 1 ? 'disabled' : ''} onclick="workloadPageChangeV65(-1)">上一页</button><b>${workloadPage} / ${pages}</b><button class="action-btn" type="button" ${workloadPage >= pages ? 'disabled' : ''} onclick="workloadPageChangeV65(1)">下一页</button>`;
+    if (pager) renderListPager(pager, {
+      total: rows.length, page: workloadPage, size: workloadPageSize, id: 'workloadPageSize',
+      change: workloadPageChangeV65, resize: workloadPageSizeV65
+    });
     window.syncWorkloadBatchBar?.();
     requestMetrics();
   }
@@ -509,9 +519,10 @@
   function filterControl() {
     const status = filterMode === 'status';
     const valueControl = status
-      ? `<select id="workloadUnifiedValue" aria-label="运行状态" onchange="setWorkloadFilterValueV65(this.value)">${statusOptions().map(([value, label]) => `<option value="${e(value)}" ${filterValue === value ? 'selected' : ''}>${e(label)}</option>`).join('')}</select>`
-      : `<input id="workloadUnifiedValue" value="${e(filterValue)}" oninput="setWorkloadFilterValueV65(this.value)" placeholder="${e(filterMode === 'all' ? '名称、状态、节点、IP 或镜像' : filterMode === 'podIP' ? '例如 10.1.0.' : `按${modeLabels[filterMode]}模糊匹配`)}" autocomplete="off">`;
-    return `<label class="workload-combined-search"><span>检索</span><div><select aria-label="检索范围" title="选择检索范围" onchange="setWorkloadFilterModeV65(this.value)">${[...filterModes].map(mode => `<option value="${mode}" ${filterMode === mode ? 'selected' : ''}>${modeLabels[mode]}</option>`).join('')}</select><i></i>${valueControl}</div></label>`;
+      ? `<select id="workloadStatusValue" aria-label="运行状态" onchange="setWorkloadStatusV65(this.value)">${statusOptions().map(([value, label]) => `<option value="${e(value)}" ${statusValue === value ? 'selected' : ''}>${e(label)}</option>`).join('')}</select><i></i>`
+      : '';
+    const keyword = `<input aria-label="检索关键词" id="workloadUnifiedValue" value="${e(filterValue)}" oninput="setWorkloadFilterValueV65(this.value)" placeholder="${e(status ? '继续输入关键词检索' : filterMode === 'all' ? '名称、状态、节点、IP 或镜像' : filterMode === 'podIP' ? '例如 10.1.0.' : `按${modeLabels[filterMode]}模糊匹配`)}" autocomplete="off">`;
+    return `<label class="workload-combined-search"><span>检索</span><div><select aria-label="检索范围" title="选择检索范围" onchange="setWorkloadFilterModeV65(this.value)">${[...filterModes].map(mode => `<option value="${mode}" ${filterMode === mode ? 'selected' : ''}>${modeLabels[mode]}</option>`).join('')}</select><i></i>${valueControl}${keyword}</div></label>`;
   }
 
   function columnSettings() {
@@ -532,7 +543,7 @@
       filterMode = 'name';
       filterValue = workloadSearch;
     }
-    if (filterMode === 'status' && !statusOptions().some(([value]) => value === filterValue)) filterValue = '';
+    if (filterMode === 'status' && !statusOptions().some(([value]) => value === statusValue)) { statusValue = ''; saveFilter(); }
     saveFilter();
     const resources = it(workloadKind);
     setTimeout(renderWorkloadTable, 0);
@@ -546,12 +557,18 @@
 
   window.setWorkloadFilterModeV65 = function(value) {
     filterMode = filterModes.has(value) ? value : 'all';
-    filterValue = '';
+    statusValue = '';
     workloadPage = 1;
     managedPodNames = null;
     localStorage.removeItem('kubemanager.managedPodNames');
     saveFilter();
     module('applications');
+  };
+
+  window.setWorkloadStatusV65 = function(value) {
+    statusValue = value;
+    setWorkloadFilterValueV65(filterValue);
+    document.getElementById('workloadUnifiedValue')?.focus();
   };
 
   window.setWorkloadFilterValueV65 = function(value) {
@@ -602,6 +619,7 @@
   clearCurrentFilters = function() {
     if (view !== 'applications') return previousClearFilters?.();
     filterMode = 'all';
+    statusValue = '';
     filterValue = '';
     workloadSearch = '';
     workloadStatus = 'all';

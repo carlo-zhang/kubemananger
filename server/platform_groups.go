@@ -57,7 +57,13 @@ func migratePlatformGroups(ctx context.Context) error {
 }
 
 func loadIdentityGroups(ctx context.Context, userID string) ([]platformGroupSummary, error) {
-	rows, err := platformDB.QueryContext(ctx, bindSQL(`SELECT g.id,g.name,g.role_id,r.name FROM platform_group_members m JOIN platform_groups g ON g.id=m.group_id JOIN platform_roles r ON r.id=g.role_id WHERE m.user_id=? ORDER BY g.name`), userID)
+	members := `SELECT group_id FROM platform_group_members WHERE user_id=?`
+	args := []any{userID}
+	if strings.HasPrefix(userID, "oidc-") {
+		members += ` UNION SELECT group_id FROM oidc_members WHERE user_id=?`
+		args = append(args, userID)
+	}
+	rows, err := platformDB.QueryContext(ctx, bindSQL(`SELECT g.id,g.name,g.role_id,r.name FROM platform_groups g JOIN platform_roles r ON r.id=g.role_id WHERE g.id IN (`+members+`) ORDER BY g.name`), args...)
 	if err != nil {
 		return nil, err
 	}

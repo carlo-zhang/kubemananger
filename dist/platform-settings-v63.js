@@ -69,7 +69,7 @@
         </article>
       </section>
       <section data-admin-pane="identity" class="hidden">
-        <article class="panel identity-settings-panel"><div class="panel-head"><div><h2>身份提供商</h2><p>LDAP、OIDC、OAuth2 与通用 SSO 配置</p></div><span class="settings-state muted">配置管理</span></div><div class="module-filterbar identity-provider-toolbar"><div><b id="identityProviderCount">0</b><span> 个配置</span></div><button class="action-btn" id="identityProviderRefresh" type="button">刷新</button><button class="action-btn primary-action" id="identityProviderCreate" type="button">＋ 新增配置</button></div><div id="identityProviderList" class="identity-provider-grid"><div class="empty-state">正在读取身份提供商…</div></div><p class="identity-provider-boundary">当前版本尚未启用这些协议的真实登录连接器；这里仅保存、加密并校验连接参数，不会改变登录入口。</p></article>
+        <article class="panel identity-settings-panel"><div class="panel-head"><div><h2>身份提供商</h2><p>LDAP、OIDC、OAuth2 与通用 SSO 配置</p></div><span class="settings-state muted">配置管理</span></div><div class="module-filterbar identity-provider-toolbar"><div><b id="identityProviderCount">0</b><span> 个配置</span></div><button class="action-btn" id="identityProviderRefresh" type="button">刷新</button><button class="action-btn primary-action" id="identityProviderCreate" type="button">＋ 新增配置</button></div><div id="identityProviderList" class="identity-provider-grid"><div class="empty-state">正在读取身份提供商…</div></div><p class="identity-provider-boundary">启用 OIDC 并配置用户组映射后，登录页将显示企业登录入口。其他协议仅支持配置校验。</p></article>
       </section>`;
   }
 
@@ -112,12 +112,12 @@
     return `<span class="settings-state danger">不可用</span>${cluster.error ? `<small class="cluster-error" title="${e(cluster.error)}">${e(cluster.error)}</small>` : ''}`;
   }
 
-  async function loadManagedClusters() {
+  async function loadManagedClusters(force = false) {
     const rows = document.querySelector('#managedClusterRows');
     if (!rows) return;
     rows.innerHTML = '<tr><td colspan="7" class="empty-state">正在读取集群…</td></tr>';
     try {
-      const result = await api('/api/clusters');
+      const result = await api(force ? '/api/clusters?refresh=1' : '/api/clusters');
       managedClusters = Array.isArray(result) ? result : (result.items || []);
       document.querySelector('#managedClusterCount').textContent = managedClusters.length;
       rows.innerHTML = managedClusters.map(cluster => `<tr data-managed-cluster="${e(cluster.id)}"><td><b>${e(cluster.name || cluster.id)}</b><small>${e(cluster.id)} · ${e(cluster.context || '—')}</small></td><td>${e(cluster.environment || '未分组')}</td><td>${statusLabel(cluster)}</td><td>${cluster.readyNodes || 0} / ${cluster.nodes || 0} Ready</td><td>${e(cluster.source || '—')}</td><td>${e(cluster.lastSeen ? new Date(cluster.lastSeen).toLocaleString() : '—')}</td><td><div class="row-actions"><button type="button" data-cluster-action="test" data-id="${e(cluster.id)}">测试</button><button type="button" data-cluster-action="edit" data-id="${e(cluster.id)}">修改</button>${cluster.id === 'in-cluster' ? '' : `<button class="danger" type="button" data-cluster-action="delete" data-id="${e(cluster.id)}">删除</button>`}</div></td></tr>`).join('') || '<tr><td colspan="7" class="empty-state">尚未接入集群</td></tr>';
@@ -497,7 +497,7 @@
         const target = item.type === 'ldap' ? item.endpoint : (item.issuer || item.authorizationEndpoint || '未填写端点');
         const mapping = item.type === 'ldap' ? `${item.usernameAttribute || 'uid'} / ${item.emailAttribute || 'mail'}` : `${item.usernameClaim || 'preferred_username'} / ${item.groupsClaim || 'groups'}`;
         const transport = item.insecureSkipTls ? '跳过 TLS 校验（风险）' : (item.startTls ? 'StartTLS' : '校验证书');
-        return `<article class="identity-provider-card"><div class="provider-card-head"><span class="provider-type">${e(typeLabels[item.type] || item.type.toUpperCase())}</span><span class="settings-state ${item.enabled?'ok':'muted'}">${item.enabled?'配置已启用':'配置已停用'}</span></div><h3>${e(item.name)}</h3><p title="${e(target)}">${e(target)}</p><dl><dt>${item.type==='ldap'?'搜索基准':'Client ID'}</dt><dd>${e(item.baseDn || item.clientId || '—')}</dd><dt>用户映射</dt><dd title="${e(mapping)}">${e(mapping)}</dd><dt>传输安全</dt><dd class="${item.insecureSkipTls?'warning':''}">${e(transport)}</dd><dt>凭据</dt><dd>${item.secretConfigured?'已加密保存':'未配置'}</dd><dt>登录连接器</dt><dd class="unsupported">尚未接入</dd></dl><div class="row-actions"><button type="button" data-idp-action="test" data-id="${e(item.id)}">校验配置</button><button type="button" data-idp-action="toggle" data-id="${e(item.id)}">${item.enabled?'停用':'启用'}</button><button type="button" data-idp-action="edit" data-id="${e(item.id)}">编辑</button><button class="danger" type="button" data-idp-action="delete" data-id="${e(item.id)}">删除</button></div></article>`;
+        return `<article class="identity-provider-card"><div class="provider-card-head"><span class="provider-type">${e(typeLabels[item.type] || item.type.toUpperCase())}</span><span class="settings-state ${item.enabled?'ok':'muted'}">${item.enabled?'配置已启用':'配置已停用'}</span></div><h3>${e(item.name)}</h3><p title="${e(target)}">${e(target)}</p><dl><dt>${item.type==='ldap'?'搜索基准':'Client ID'}</dt><dd>${e(item.baseDn || item.clientId || '—')}</dd><dt>用户映射</dt><dd title="${e(mapping)}">${e(mapping)}</dd><dt>传输安全</dt><dd class="${item.insecureSkipTls?'warning':''}">${e(transport)}</dd><dt>凭据</dt><dd>${item.secretConfigured?'已加密保存':'未配置'}</dd><dt>登录连接器</dt><dd>${item.type==='oidc'?(Object.keys(item.groupMapping||{}).length?'OIDC · '+Object.keys(item.groupMapping).length+' 条映射':'待配置用户组'):'仅配置'}</dd></dl><div class="row-actions"><button type="button" data-idp-action="test" data-id="${e(item.id)}">校验配置</button><button type="button" data-idp-action="toggle" data-id="${e(item.id)}">${item.enabled?'停用':'启用'}</button><button type="button" data-idp-action="edit" data-id="${e(item.id)}">编辑</button><button class="danger" type="button" data-idp-action="delete" data-id="${e(item.id)}">删除</button></div></article>`;
       }).join('') || '<div class="empty-state">尚未配置身份提供商</div>';
     } catch (cause) { list.innerHTML = `<div class="empty-state">身份提供商读取失败：${e(cause.message)}</div>`; }
   }
@@ -508,20 +508,45 @@
   }
 
   function identityProviderPayload(item, enabled = item.enabled) {
-    return {name:item.name, type:item.type, enabled, endpoint:item.endpoint || '', issuer:item.issuer || '', clientId:item.clientId || '', clientSecret:'', redirectUrl:item.redirectUrl || identityProviderCallbackURL(item.name, item.type), authorizationEndpoint:item.authorizationEndpoint || '', tokenEndpoint:item.tokenEndpoint || '', userinfoEndpoint:item.userinfoEndpoint || '', jwksUri:item.jwksUri || '', logoutEndpoint:item.logoutEndpoint || '', scopes:item.scopes || '', usernameClaim:item.usernameClaim || '', emailClaim:item.emailClaim || '', groupsClaim:item.groupsClaim || '', baseDn:item.baseDn || '', bindDn:item.bindDn || '', usernameAttribute:item.usernameAttribute || '', emailAttribute:item.emailAttribute || '', userSearchFilter:item.userSearchFilter || '', groupBaseDn:item.groupBaseDn || '', groupSearchFilter:item.groupSearchFilter || '', groupNameAttribute:item.groupNameAttribute || '', startTls:!!item.startTls, insecureSkipTls:!!item.insecureSkipTls, ssoMode:item.ssoMode || ''};
+    return {groupMapping:item.groupMapping,name:item.name, type:item.type, enabled, endpoint:item.endpoint || '', issuer:item.issuer || '', clientId:item.clientId || '', clientSecret:'', redirectUrl:item.redirectUrl || identityProviderCallbackURL(item.name, item.type), authorizationEndpoint:item.authorizationEndpoint || '', tokenEndpoint:item.tokenEndpoint || '', userinfoEndpoint:item.userinfoEndpoint || '', jwksUri:item.jwksUri || '', logoutEndpoint:item.logoutEndpoint || '', scopes:item.scopes || '', usernameClaim:item.usernameClaim || '', emailClaim:item.emailClaim || '', groupsClaim:item.groupsClaim || '', baseDn:item.baseDn || '', bindDn:item.bindDn || '', usernameAttribute:item.usernameAttribute || '', emailAttribute:item.emailAttribute || '', userSearchFilter:item.userSearchFilter || '', groupBaseDn:item.groupBaseDn || '', groupSearchFilter:item.groupSearchFilter || '', groupNameAttribute:item.groupNameAttribute || '', startTls:!!item.startTls, insecureSkipTls:!!item.insecureSkipTls, ssoMode:item.ssoMode || ''};
   }
 
   function openIdentityProviderForm(item = null) {
     const modal = document.createElement('div');
     modal.className = 'manage-modal';
     const callbackURL = item?.redirectUrl || identityProviderCallbackURL(item?.name, item?.type || 'oidc');
-    modal.innerHTML = `<div class="manage-card identity-provider-form"><div class="manage-head"><div><h2>${item?'编辑身份提供商':'新增身份提供商'}</h2><p>按协议保存连接参数与加密凭据</p></div><button class="close" type="button">×</button></div><div class="provider-capability-note compact"><b>能力边界</b><span>这里会校验并保存配置，但当前版本尚未接入真实外部登录流程。</span></div><div class="form-grid idp-form-grid"><label>名称<input id="idpName" maxlength="80" value="${e(item?.name || '')}" placeholder="例如 公司统一身份"></label><label>协议类型<select id="idpType"><option value="ldap">LDAP</option><option value="oidc">OIDC</option><option value="oauth2">OAuth2</option><option value="sso">通用 SSO</option></select></label>
+    modal.innerHTML = `<div class="manage-card identity-provider-form"><div class="manage-head"><div><h2>${item?'编辑身份提供商':'新增身份提供商'}</h2><p>按协议保存连接参数与加密凭据</p></div><button class="close" type="button">×</button></div><div class="form-grid idp-form-grid"><label>名称<input id="idpName" maxlength="80" value="${e(item?.name || '')}" placeholder="例如 公司统一身份"></label><label>协议类型<select id="idpType"><option value="ldap">LDAP</option><option value="oidc">OIDC</option><option value="oauth2">OAuth2</option><option value="sso">通用 SSO</option></select></label>
       <label class="full idp-federated">平台回调地址<div class="copy-field"><input id="idpRedirectURL" value="${e(callbackURL)}"><button id="idpResetCallback" type="button">使用自动地址</button><button id="idpCopyCallback" type="button">复制</button></div><small>默认按当前平台地址与配置名称生成；反向代理或外部域名场景可覆写。</small></label>
       <label class="full idp-ldap">LDAP 服务器<input id="idpEndpoint" value="${e(item?.endpoint || '')}" placeholder="ldap://ldap.example.com:389 或 ldaps://ldap.example.com:636"></label><label class="idp-ldap">用户 Base DN<input id="idpBaseDN" value="${e(item?.baseDn || '')}" placeholder="ou=users,dc=example,dc=com"></label><label class="idp-ldap">Bind DN<input id="idpBindDN" value="${e(item?.bindDn || '')}" placeholder="cn=reader,dc=example,dc=com"></label><label class="idp-ldap">Bind Password<input id="idpLDAPSecret" type="password" autocomplete="new-password" placeholder="${item?.secretConfigured?'留空保留已加密凭据':'可选'}"><small>保存后不回显</small></label><label class="idp-ldap">用户搜索过滤器<input id="idpUserSearchFilter" value="${e(item?.userSearchFilter || '(uid={0})')}" placeholder="(uid={0})"><small>{0} 表示登录名</small></label><label class="idp-ldap">用户名属性<input id="idpUsernameAttribute" value="${e(item?.usernameAttribute || 'uid')}"></label><label class="idp-ldap">邮箱属性<input id="idpEmailAttribute" value="${e(item?.emailAttribute || 'mail')}"></label><label class="idp-ldap">组 Base DN（可选）<input id="idpGroupBaseDN" value="${e(item?.groupBaseDn || '')}" placeholder="ou=groups,dc=example,dc=com"></label><label class="idp-ldap">组搜索过滤器<input id="idpGroupSearchFilter" value="${e(item?.groupSearchFilter || '(member={dn})')}" placeholder="(member={dn})"><small>{dn} 表示已匹配用户 DN</small></label><label class="idp-ldap">组名称属性<input id="idpGroupNameAttribute" value="${e(item?.groupNameAttribute || 'cn')}"></label>
       <label class="full idp-oidc">OIDC Issuer<input id="idpIssuer" value="${e(item?.issuer || '')}" placeholder="https://id.example.com"><small>通过 .well-known/openid-configuration Discovery 获取授权、Token、UserInfo 与 JWKS 端点。</small></label><label class="idp-federated">Client ID<input id="idpClientID" value="${e(item?.clientId || '')}"></label><label class="idp-federated">Client Secret<input id="idpFederatedSecret" type="password" autocomplete="new-password" placeholder="${item?.secretConfigured?'留空保留已加密凭据':'可选'}"><small>保存后不回显</small></label><label class="idp-federated idp-explicit-oauth">授权端点<input id="idpAuthorizationEndpoint" value="${e(item?.authorizationEndpoint || '')}" placeholder="https://id.example.com/oauth2/authorize"></label><label class="idp-federated idp-explicit-oauth">Token 端点<input id="idpTokenEndpoint" value="${e(item?.tokenEndpoint || '')}" placeholder="https://id.example.com/oauth2/token"></label><label class="idp-federated idp-explicit-oauth">UserInfo 端点（可选）<input id="idpUserInfoEndpoint" value="${e(item?.userinfoEndpoint || '')}"></label><label class="idp-federated idp-explicit-oauth">JWKS URI（可选）<input id="idpJWKSURI" value="${e(item?.jwksUri || '')}"></label><label class="idp-federated idp-explicit-oauth">退出端点（可选）<input id="idpLogoutEndpoint" value="${e(item?.logoutEndpoint || '')}"></label><label class="idp-federated">Scopes<input id="idpScopes" value="${e(item?.scopes || 'openid profile email')}"></label><label class="idp-federated">用户名 Claim<input id="idpUsernameClaim" value="${e(item?.usernameClaim || 'preferred_username')}"></label><label class="idp-federated">邮箱 Claim<input id="idpEmailClaim" value="${e(item?.emailClaim || 'email')}"></label><label class="idp-federated">用户组 Claim<input id="idpGroupsClaim" value="${e(item?.groupsClaim || 'groups')}"></label><label class="idp-federated idp-explicit-oauth">授权流程<input id="idpSSOMode" value="${e(item?.ssoMode || 'authorization_code')}" placeholder="authorization_code"></label>
-      <label class="idp-ldap idp-check"><input id="idpStartTLS" type="checkbox" ${item?.startTls?'checked':''}><span>启用 StartTLS</span><small>仅与 ldap:// 地址配合使用</small></label><label class="idp-check"><input id="idpInsecureSkipTLS" type="checkbox" ${item?.insecureSkipTls?'checked':''}><span>跳过 TLS 证书校验</span><small class="risk-text">仅用于受控内网排障，可能遭受中间人攻击。</small></label><label class="full idp-check"><input id="idpEnabled" type="checkbox" ${item?.enabled?'checked':''}><span>启用此配置</span><small>启用只表示配置可用，不代表外部登录连接器已经接入。</small></label></div><div id="identityProviderFormError" class="form-error hidden"></div><div class="form-footer"><button class="action-btn close" type="button">取消</button><button class="action-btn primary-action" id="identityProviderSave" type="button">保存配置</button></div></div>`;
+      <label class="idp-ldap idp-check"><input id="idpStartTLS" type="checkbox" ${item?.startTls?'checked':''}><span>启用 StartTLS</span><small>仅与 ldap:// 地址配合使用</small></label><label class="idp-check"><input id="idpInsecureSkipTLS" type="checkbox" ${item?.insecureSkipTls?'checked':''}><span>跳过 TLS 证书校验</span><small class="risk-text">仅用于受控内网排障，可能遭受中间人攻击。</small></label><label class="full idp-check"><input id="idpEnabled" type="checkbox" ${item?.enabled?'checked':''}><span>启用此配置</span></label></div><div id="identityProviderFormError" class="form-error hidden"></div><div class="form-footer"><button class="action-btn close" type="button">取消</button><button class="action-btn primary-action" id="identityProviderSave" type="button">保存配置</button></div></div>`;
     document.body.append(modal);
-    modal.querySelector('#idpType').value = item?.type || 'ldap';
+    modal.querySelector('#idpType').value = item?.type || 'oidc';
+    const mapping = document.createElement('section');
+    mapping.className = 'section-box';
+    mapping.innerHTML = '<div class="panel-head"><h4>用户组映射</h4><button type="button" class="action-btn">＋ 添加映射</button></div><p>按 ID Token 中的组名精确匹配，目标组需有集群授权或管理员角色。</p><div class="oidc-rows"></div>';
+    modal.querySelector('.idp-form-grid').after(mapping);
+    const rows = mapping.querySelector('.oidc-rows');
+    let groups;
+    function addMapping(key='', value='') {
+      const row = document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:8px';
+      row.innerHTML = '<label>外部组名<input required></label><label>平台用户组<select required><option value="">请选择</option></select></label><button class="action-btn" type="button" style="align-self:end">移除</button>';
+      row.querySelector('input').value = key;
+      const select = row.querySelector('select');
+      for(const g of groups) select.add(new Option(g.name,g.id));
+      select.value = value;
+      row.querySelector('button').onclick = () => row.remove();
+      rows.append(row);
+    }
+    const add = mapping.querySelector('button');
+    add.disabled = true;
+    add.onclick = () => addMapping();
+    api('/api/platform-groups').then(result => {
+      groups = result.items || [];
+      Object.entries(item?.groupMapping || {}).forEach(([key,value]) => addMapping(key,value));
+      add.disabled = false;
+    }).catch(() => {mapping.querySelector('p').textContent='用户组读取失败，请重新打开配置';});
     let callbackAutomatic = !item?.redirectUrl;
     const refreshCallback = force => {
       if (!force && !callbackAutomatic) return;
@@ -530,6 +555,7 @@
     };
     const updateType = () => {
       const type = modal.querySelector('#idpType').value;
+      mapping.hidden = type !== 'oidc';
       modal.querySelector('.identity-provider-form').dataset.providerType = type;
       modal.querySelector('#idpIssuer').required = type === 'oidc';
       modal.querySelector('#idpAuthorizationEndpoint').required = type !== 'ldap' && type !== 'oidc';
@@ -553,7 +579,16 @@
     modal.onclick = event => { if (event.target === modal) close(); };
     modal.querySelector('#identityProviderSave').onclick = async event => {
       const type = modal.querySelector('#idpType').value;
-      const payload = {name:modal.querySelector('#idpName').value.trim(), type, enabled:modal.querySelector('#idpEnabled').checked, endpoint:modal.querySelector('#idpEndpoint').value.trim(), issuer:modal.querySelector('#idpIssuer').value.trim(), clientId:modal.querySelector('#idpClientID').value.trim(), clientSecret:(type==='ldap'?modal.querySelector('#idpLDAPSecret'):modal.querySelector('#idpFederatedSecret')).value, redirectUrl:modal.querySelector('#idpRedirectURL').value.trim(), authorizationEndpoint:modal.querySelector('#idpAuthorizationEndpoint').value.trim(), tokenEndpoint:modal.querySelector('#idpTokenEndpoint').value.trim(), userinfoEndpoint:modal.querySelector('#idpUserInfoEndpoint').value.trim(), jwksUri:modal.querySelector('#idpJWKSURI').value.trim(), logoutEndpoint:modal.querySelector('#idpLogoutEndpoint').value.trim(), scopes:modal.querySelector('#idpScopes').value.trim(), usernameClaim:modal.querySelector('#idpUsernameClaim').value.trim(), emailClaim:modal.querySelector('#idpEmailClaim').value.trim(), groupsClaim:modal.querySelector('#idpGroupsClaim').value.trim(), baseDn:modal.querySelector('#idpBaseDN').value.trim(), bindDn:modal.querySelector('#idpBindDN').value.trim(), usernameAttribute:modal.querySelector('#idpUsernameAttribute').value.trim(), emailAttribute:modal.querySelector('#idpEmailAttribute').value.trim(), userSearchFilter:modal.querySelector('#idpUserSearchFilter').value.trim(), groupBaseDn:modal.querySelector('#idpGroupBaseDN').value.trim(), groupSearchFilter:modal.querySelector('#idpGroupSearchFilter').value.trim(), groupNameAttribute:modal.querySelector('#idpGroupNameAttribute').value.trim(), startTls:modal.querySelector('#idpStartTLS').checked, insecureSkipTls:modal.querySelector('#idpInsecureSkipTLS').checked, ssoMode:modal.querySelector('#idpSSOMode').value.trim()};
+      const groupMapping = Object.create(null);
+      if (type==='oidc') {
+        if (!groups) return toast('请等待用户组加载完成');
+        for(const row of rows.children) {
+          const key=row.querySelector('input').value.trim(), value=row.querySelector('select').value;
+          if(!key || !value || groupMapping[key]) return toast('请完整填写映射，外部组名不能重复');
+          groupMapping[key]=value;
+        }
+      }
+      const payload = {groupMapping,name:modal.querySelector('#idpName').value.trim(), type, enabled:modal.querySelector('#idpEnabled').checked, endpoint:modal.querySelector('#idpEndpoint').value.trim(), issuer:modal.querySelector('#idpIssuer').value.trim(), clientId:modal.querySelector('#idpClientID').value.trim(), clientSecret:(type==='ldap'?modal.querySelector('#idpLDAPSecret'):modal.querySelector('#idpFederatedSecret')).value, redirectUrl:modal.querySelector('#idpRedirectURL').value.trim(), authorizationEndpoint:modal.querySelector('#idpAuthorizationEndpoint').value.trim(), tokenEndpoint:modal.querySelector('#idpTokenEndpoint').value.trim(), userinfoEndpoint:modal.querySelector('#idpUserInfoEndpoint').value.trim(), jwksUri:modal.querySelector('#idpJWKSURI').value.trim(), logoutEndpoint:modal.querySelector('#idpLogoutEndpoint').value.trim(), scopes:modal.querySelector('#idpScopes').value.trim(), usernameClaim:modal.querySelector('#idpUsernameClaim').value.trim(), emailClaim:modal.querySelector('#idpEmailClaim').value.trim(), groupsClaim:modal.querySelector('#idpGroupsClaim').value.trim(), baseDn:modal.querySelector('#idpBaseDN').value.trim(), bindDn:modal.querySelector('#idpBindDN').value.trim(), usernameAttribute:modal.querySelector('#idpUsernameAttribute').value.trim(), emailAttribute:modal.querySelector('#idpEmailAttribute').value.trim(), userSearchFilter:modal.querySelector('#idpUserSearchFilter').value.trim(), groupBaseDn:modal.querySelector('#idpGroupBaseDN').value.trim(), groupSearchFilter:modal.querySelector('#idpGroupSearchFilter').value.trim(), groupNameAttribute:modal.querySelector('#idpGroupNameAttribute').value.trim(), startTls:modal.querySelector('#idpStartTLS').checked, insecureSkipTls:modal.querySelector('#idpInsecureSkipTLS').checked, ssoMode:modal.querySelector('#idpSSOMode').value.trim()};
       const button = event.currentTarget, error = modal.querySelector('#identityProviderFormError');
       button.disabled = true; error.classList.add('hidden');
       try {
@@ -568,14 +603,14 @@
     if (!item) return;
     try {
       await api(`/api/platform-identity-providers?id=${encodeURIComponent(id)}`, {method:'PUT', body:JSON.stringify(identityProviderPayload(item, !item.enabled))});
-      await loadIdentityProviders(); toast(item.enabled?'配置已停用':'配置已启用；外部协议登录仍未接入');
+      await loadIdentityProviders(); toast(item.enabled?'配置已停用':'配置已启用');
     } catch (cause) { toast(cause.message); }
   }
 
   async function testIdentityProvider(id) {
     try {
       const result = await api(`/api/platform-identity-providers/test?id=${encodeURIComponent(id)}`, {method:'POST', body:'{}'});
-      toast(result.message || '配置字段校验完成；真实连接器未启用');
+      toast(result.message || '配置字段校验完成');
     } catch (cause) { toast(cause.message); }
   }
 
@@ -632,7 +667,7 @@
     }
     const tab = event.target.closest('[data-admin-tab]');
     if (tab && managedTabs.has(tab.dataset.adminTab)) activateAdminPane(tab.dataset.adminTab);
-    if (event.target.id === 'managedClusterRefresh') loadManagedClusters();
+    if (event.target.id === 'managedClusterRefresh') loadManagedClusters(true);
     if (event.target.id === 'managedClusterCreate') document.querySelector('#addCluster')?.click();
     const clusterAction = event.target.closest('[data-cluster-action]');
     if (clusterAction?.dataset.clusterAction === 'test') testManagedCluster(clusterAction.dataset.id, clusterAction);

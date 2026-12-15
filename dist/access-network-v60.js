@@ -99,7 +99,10 @@
       const actions = canWrite() ? `<button type="button" onclick="openNetworkPolicyForm('${e(ns(item))}','${e(item.metadata.name)}')">表单更新</button><button type="button" onclick="yaml('networkpolicy','${e(ns(item))}','${e(item.metadata.name)}')">高级 YAML</button><button class="danger" type="button" onclick="del('networkpolicy','${e(ns(item))}','${e(item.metadata.name)}')">删除</button>` : `<button type="button" onclick="yaml('networkpolicy','${e(ns(item))}','${e(item.metadata.name)}')">查看 YAML</button>`;
       return `<tr><td class="resource-name" onclick="networkPolicyDetail('${e(ns(item))}','${e(item.metadata.name)}')"><b>${e(item.metadata.name)}</b><span>${e((item.metadata?.creationTimestamp || '').replace('T', ' ').replace('Z', ''))}</span></td><td><span class="badge info">${e(ns(item))}</span></td><td><div class="network-policy-selector">${labelEntries(item.spec?.podSelector?.matchLabels).map(([key, value]) => `<code>${e(key)}=${e(value)}</code>`).join('') || '<span>全部 Pod</span>'}</div></td><td><div class="network-policy-types">${types.map(type => `<span class="badge">${e(type)}</span>`).join('')}</div></td><td>${(item.spec?.ingress || []).length} / ${(item.spec?.egress || []).length}</td><td><div class="row-actions">${actions}</div></td></tr>`;
     }).join('') || '<tr><td colspan="6" class="empty-state">没有匹配当前条件的 NetworkPolicy</td></tr>';
-    pager.innerHTML = `<span>共 ${filtered.length} 条</span><label>每页<select onchange="networkPolicyPageSizeChange(this.value)">${pageSizes.map(size => `<option value="${size}" ${size === pageSize ? 'selected' : ''}>${size}</option>`).join('')}</select></label><button ${policyPage <= 1 ? 'disabled' : ''} onclick="networkPolicyPageChange(-1)">上一页</button><b>${policyPage} / ${pages}</b><button ${policyPage >= pages ? 'disabled' : ''} onclick="networkPolicyPageChange(1)">下一页</button>`;
+    renderListPager(pager, {
+      total: filtered.length, page: policyPage, size: pageSize, id: 'networkPolicyPageSize',
+      change: networkPolicyPageChange, resize: networkPolicyPageSizeChange
+    });
   };
 
   window.networkPolicyPageChange = offset => { policyPage += offset; renderNetworkPolicies(); };

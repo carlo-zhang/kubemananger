@@ -284,6 +284,12 @@ func migrateAuthStore(ctx context.Context) error {
 	if err := migratePlatformSettings(ctx); err != nil {
 		return err
 	}
+	if err := migratePlatformPlugins(ctx); err != nil {
+		return err
+	}
+	if err := migrateOIDC(ctx); err != nil {
+		return err
+	}
 	return migratePlatformRBACTemplates(ctx)
 }
 
@@ -362,6 +368,7 @@ func bindSQL(query string) string {
 }
 
 func registerAuth(mux *http.ServeMux) {
+	mux.HandleFunc("/auth/oidc/", oidcLogin)
 	mux.HandleFunc("/api/auth/login", authLogin)
 	mux.HandleFunc("/api/auth/logout", authLogout)
 	mux.HandleFunc("/api/auth/me", authMe)
@@ -406,7 +413,7 @@ func authLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	resetExpiredPlatformLock(r.Context(), &user)
 	passwordValid := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(input.Password)) == nil
-	if !passwordValid || !identityActive(user) {
+	if user.Source != "local" || !passwordValid || !identityActive(user) {
 		// Keep the original lock deadline stable. Extending it on every
 		// unauthenticated attempt would let an attacker keep another user
 		// locked indefinitely.
@@ -427,6 +434,10 @@ func authLogin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	issuePlatformSession(w, r, user, time.Time{})
+}
+func issuePlatformSession(w http.ResponseWriter, r *http.Request, user platformIdentity, externalExpiry time.Time) {
+	var err error
 	recordPlatformLoginSuccess(r.Context(), user.ID)
 	user.FailedLoginCount, user.LockedUntil = 0, ""
 	user.LastLoginAt = time.Now().UTC().Format(time.RFC3339)
@@ -440,6 +451,13 @@ func authLogin(w http.ResponseWriter, r *http.Request) {
 	security := getPlatformSecuritySettings(r.Context())
 	user.TOTPRequired = security.ForceTOTP && !user.TOTPEnabled
 	now, expires := time.Now(), time.Now().Add(time.Duration(security.SessionHours)*time.Hour)
+	if !externalExpiry.IsZero() && externalExpiry.Before(expires) {
+		expires = externalExpiry
+		if !expires.After(now) {
+			http.Redirect(w, r, "/?oidc=failed", 303)
+			return
+		}
+	}
 	if user.ExpiresAt != "" {
 		if userExpiry, parseErr := time.Parse(time.RFC3339, user.ExpiresAt); parseErr == nil && userExpiry.Before(expires) {
 			expires = userExpiry
@@ -452,6 +470,10 @@ func authLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	enforcePlatformSessionLimit(r.Context(), user.ID, security.MaxSessionsPerUser)
 	http.SetCookie(w, sessionCookie(r, token, expires))
+	if !externalExpiry.IsZero() {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	user.PasswordHash = ""
 	respond(w, http.StatusOK, map[string]any{"ok": true, "user": user})
 }
@@ -563,6 +585,24 @@ func authMiddleware(next http.Handler) http.Handler {
 			respond(w, http.StatusForbidden, map[string]any{"ok": false, "requiresTOTPSetup": true, "error": "管理员要求启用二次认证"})
 			return
 		}
+		if pluginID := pluginForRequest(r); pluginID != "" {
+			enabled, err := platformPluginEnabled(r.Context(), pluginID)
+			if err != nil {
+				respond(w, http.StatusServiceUnavailable, commandResult{Error: "无法读取插件状态"})
+				return
+			}
+			if !enabled {
+				respond(w, http.StatusServiceUnavailable, commandResult{Error: "此插件已停用"})
+				return
+			}
+		}
+		if needsRemoteCluster(r) && pluginForRequest(r) != "multi-cluster" {
+			enabled, err := platformPluginEnabled(r.Context(), "multi-cluster")
+			if err != nil || !enabled {
+				respond(w, http.StatusServiceUnavailable, commandResult{Error: "多集群管理插件已停用"})
+				return
+			}
+		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), authContextKey{}, user)))
 	})
 }
@@ -579,6 +619,12 @@ func requiredRole(r *http.Request) int {
 		return 3
 	}
 	if path == "/api/platform-branding" {
+		if r.Method == http.MethodGet {
+			return 1
+		}
+		return 3
+	}
+	if path == "/api/platform-plugins" {
 		if r.Method == http.MethodGet {
 			return 1
 		}
@@ -726,6 +772,9 @@ func authenticateRequest(r *http.Request) (platformIdentity, error) {
 	if err = attachNamespacePermissions(r.Context(), &user); err != nil {
 		return platformIdentity{}, errors.New("permission store unavailable")
 	}
+	if user.Source == "oidc" && !oidcAllowed(r.Context(), user) {
+		return platformIdentity{}, errors.New("external login inactive")
+	}
 	return user, nil
 }
 
@@ -755,10 +804,10 @@ func scanPlatformIdentity(row scanner) (platformIdentity, error) {
 		return user, err
 	}
 	user.Protected = protected != 0
-	// External identity providers are configuration-only in this release, so
-	// every persisted platform account is unambiguously a local account. Keep
-	// the source explicit in the API so the UI does not have to infer it.
 	user.Source = "local"
+	if strings.HasPrefix(user.ID, "oidc-") {
+		user.Source = "oidc"
+	}
 	user.MustChangePassword = mustChange != 0
 	user.TOTPEnabled = totpEnabled != 0
 	user.CreatedAt, user.UpdatedAt = millisTime(created), millisTime(updated)
@@ -847,6 +896,10 @@ func platformUsers(w http.ResponseWriter, r *http.Request) {
 			respond(w, 400, commandResult{Error: err.Error()})
 			return
 		}
+		if current.Source == "oidc" {
+			input.Password = ""
+			input.MustChangePassword = false
+		}
 		input.Username = current.Username
 		role, err := resolvePlatformUserRole(r.Context(), input)
 		if err != nil {
@@ -897,6 +950,13 @@ func platformUsers(w http.ResponseWriter, r *http.Request) {
 		}
 		if err == nil {
 			_, err = transaction.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_group_members WHERE user_id=?`), id)
+		}
+		if err == nil && current.Source == "oidc" {
+			for _, q := range []string{`DELETE FROM oidc_members WHERE user_id=?`, `DELETE FROM oidc_challenges WHERE user_id=?`} {
+				if _, err = transaction.ExecContext(r.Context(), bindSQL(q), id); err != nil {
+					break
+				}
+			}
 		}
 		if err == nil {
 			_, err = transaction.ExecContext(r.Context(), bindSQL(`DELETE FROM platform_users WHERE id=?`), id)

@@ -3,9 +3,12 @@ module kubemanager
 go 1.25
 
 require (
+	github.com/coreos/go-oidc/v3 v3.15.0
+	github.com/go-jose/go-jose/v4 v4.0.5
 	github.com/go-sql-driver/mysql v1.7.0
 	github.com/lib/pq v1.10.4
 	golang.org/x/crypto v0.36.0
+	golang.org/x/oauth2 v0.28.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.39.1
 )

@@ -264,7 +264,7 @@ func TestPlatformSettingsFrontendContract(t *testing.T) {
 			t.Fatalf("platform settings navigation is missing %q", expected)
 		}
 	}
-	if !strings.Contains(string(script), "当前版本尚未启用这些协议的真实登录连接器") {
+	if !strings.Contains(string(script), "其他协议仅支持配置校验") {
 		t.Fatal("identity provider UI does not disclose the connector boundary")
 	}
 	for _, expected := range []string{"idpRedirectURL", "idpAuthorizationEndpoint", "idpTokenEndpoint", "idpUserSearchFilter", "idpGroupSearchFilter", "idpInsecureSkipTLS"} {

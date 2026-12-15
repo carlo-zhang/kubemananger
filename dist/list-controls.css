@@ -1,0 +1,33 @@
+.audit-search-row {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel);
+  margin-bottom:10px;
+}
+.audit-search-row .workload-combined-search { flex:1 1 270px; min-width:0 }
+.audit-search-row .workload-combined-search > div,
+.audit-search-row > button.action-btn { height:34px }
+.audit-search-row .workload-combined-search :is(input,select) { height:32px }
+.workload-combined-search > div:has(select + i + select) {
+  grid-template-columns:auto 1px auto 1px minmax(0,1fr);
+}
+.workload-combined-search #workloadStatusValue { width:clamp(100px,10vw,148px) }
+.resource-pager-v65.list-pager { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px }
+.resource-pager-v65.list-pager > span { margin-right:auto }
+@media(max-width:700px) {
+  .audit-search-row .workload-combined-search { flex-basis:100% }
+  .workload-combined-search > div:has(select + i + select) { grid-template-columns:1fr 1px 1fr; height:auto }
+  .workload-combined-search #workloadStatusValue { width:100% }
+  .workload-combined-search select + i + select + i { display:none }
+  .workload-combined-search select + i + select ~ input { grid-column:1/-1; border-top:1px solid var(--line) }
+}
+
+.compact-resource-toolbar.node-toolbar-v65 { grid-template-columns:minmax(0,1fr) auto auto }
+@media(max-width:1100px) {
+  .compact-resource-toolbar.node-toolbar-v65 { grid-template-columns:minmax(0,1fr) auto }
+}

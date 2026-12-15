@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <title>kubemanager</title>
   <link rel="icon" type="image/png" href="favicon-kubemanager-v1.png" />
+  <!-- bundle css -->
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="brand-update.css" />
   <link rel="stylesheet" href="manager.css" />
@@ -21,7 +22,9 @@
   <link rel="stylesheet" href="terminal-v5.css" />
   <link rel="stylesheet" href="responsive-v7.css" />
   <link rel="stylesheet" href="yaml-auto-validate-v17.css" />
+  <!-- endbundle -->
   <link rel="stylesheet" href="vendor/xterm/xterm.css" />
+  <!-- bundle css -->
   <link rel="stylesheet" href="terminal-xterm-v40.css" />
   <link rel="stylesheet" href="cluster-shell-v61.css" />
   <link rel="stylesheet" href="service-endpoints-v41.css" />
@@ -76,12 +79,14 @@
   <link rel="stylesheet" href="browser-compat-v82.css" />
   <link rel="stylesheet" href="sidebar-light-v83.css" />
   <link rel="stylesheet" href="group-permissions-v83.css" />
-  <link rel="stylesheet" href="audit-filter-inline-v84.css" />
+  <link rel="stylesheet" href="list-controls.css" />
   <link rel="stylesheet" href="ui-consistency-v85.css" />
   <link rel="stylesheet" href="ui-consistency-v86.css" />
   <link rel="stylesheet" href="helm-release-info-v88.css" />
+  <link rel="stylesheet" href="plugin-center-v95.css" />
+  <!-- endbundle -->
   </head>
-<body>
+<body class="plugin-state-pending">
   <script>try{if(localStorage.getItem('kubemanager.theme')!=='dark')document.body.classList.add('light-theme');if((localStorage.getItem('kubemanager.view')||'overview')!=='overview')document.body.classList.add('restoring-nonoverview')}catch(_){document.body.classList.add('light-theme')}</script>
   <div class="aurora a1"></div><div class="aurora a2"></div><div class="noise"></div>
   <aside class="sidebar">
@@ -98,7 +103,7 @@
       <div class="nav-group resource-nav-group"><button data-view="resources" id="resourceNav"><span>◇</span>CRD<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="resources" data-resource="crd">自定义资源</button></div></div>
       <div class="nav-group storage-nav-group"><button data-view="storage" id="storageNav"><span>◉</span>存储<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="storage" data-storage="pvc">持久卷声明 PVC</button><button data-view="storage" data-storage="pv">持久卷 PV</button><button data-view="storage" data-storage="sc">存储类 StorageClass</button></div></div>
       <button data-view="events"><span>◌</span>事件</button>
-      <div class="nav-group admin-nav-group"><button data-view="admin" id="adminNav"><span>⚙</span>平台管理<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="admin" data-admin="users">用户管理</button><button data-view="admin" data-admin="roles">角色管理</button><button data-view="admin" data-admin="groups">用户组</button><button data-view="admin" data-admin="clusters-admin">集群管理</button><button data-view="admin" data-admin="security">安全维护</button><button data-view="admin" data-admin="identity">身份提供商</button><button data-view="admin" data-admin="branding">平台外观</button><button data-view="admin" data-admin="audit">操作审计</button><button data-view="admin" data-admin="forwards">GPU 与端口转发</button><button data-view="admin" data-admin="status">关于平台</button></div></div>
+      <div class="nav-group admin-nav-group"><button data-view="admin" id="adminNav"><span>⚙</span>平台管理<i class="nav-chevron">⌄</i></button><div class="nav-sub"><button data-view="admin" data-admin="users">用户管理</button><button data-view="admin" data-admin="roles">角色管理</button><button data-view="admin" data-admin="groups">用户组</button><button data-view="admin" data-admin="clusters-admin">集群管理</button><button data-view="admin" data-admin="security">安全维护</button><button data-view="admin" data-admin="identity">身份提供商</button><button data-view="admin" data-admin="branding">平台外观</button><button data-view="admin" data-admin="audit">操作审计</button><button data-view="admin" data-admin="forwards">GPU 与端口转发</button><button data-view="admin" data-admin="plugins">插件中心</button><button data-view="admin" data-admin="status">关于平台</button></div></div>
     </nav>
   </aside>
   <main>
@@ -132,6 +137,8 @@
   <script src="configs-v2.js"></script>
   <script src="nav-v2.js"></script>
   <script src="filters-v3.js"></script>
+  <!-- bundle js -->
+  <script src="list-controls.js"></script>
   <script src="responsive-v7.js"></script>
   <script src="resource-forms-v8.js"></script>
   <script src="workload-update-v9.js"></script>
@@ -144,12 +151,14 @@
   <script src="workload-state-yaml-v16.js"></script>
   <script src="yaml-auto-validate-v17.js"></script>
   <script src="navigation-state-v18.js"></script>
-  <script src="cluster-context-v23.js"></script>
+  <script src="cluster-context-v23.js?v=96"></script>
   <script src="config-yaml-v19.js"></script>
   <script src="helm-crd-v20.js"></script>
   <script src="node-label-tooltip-v21.js"></script>
   <script src="live-overview-v22.js"></script>
-  <script src="operations-v24.js"></script>
+  <!-- endbundle -->
+  <script src="operations-v24.js?v=98"></script>
+  <!-- bundle js -->
   <script src="network-v26.js"></script>
   <script src="config-management-v27.js"></script>
   <script src="human-ux-v28.js"></script>
@@ -164,8 +173,10 @@
   <script src="admission-v37.js"></script>
   <script src="network-classes-v38.js"></script>
   <script src="ux-state-v39.js"></script>
+  <!-- endbundle -->
   <script src="vendor/xterm/xterm.js"></script>
   <script src="vendor/xterm/addon-fit.js"></script>
+  <!-- bundle js -->
   <script src="terminal-xterm-v40.js"></script>
   <script src="service-endpoints-v41.js"></script>
   <script src="cluster-management-v42.js"></script>
@@ -184,7 +195,7 @@
   <script src="workload-quick-manage-v55.js"></script>
   <script src="resource-consistency-v56.js"></script>
   <script src="rbac-management-v57.js"></script>
-  <script src="platform-users-v58.js"></script>
+  <script src="platform-users-v58.js?v=95"></script>
   <script src="manifest-tools-v59.js"></script>
   <script src="audit-persistence-v60.js"></script>
   <script src="access-network-v60.js"></script>
@@ -194,7 +205,7 @@
   <script src="overview-polish-v62.js"></script>
   <script src="network-access-ux-v62.js"></script>
   <script src="workload-ownership-v62.js"></script>
-  <script src="platform-settings-v63.js"></script>
+  <script src="platform-settings-v63.js?v=96"></script>
   <script src="helm-catalog-v63.js"></script>
   <script src="responsive-tables-v64.js"></script>
   <script src="responsive-workloads-v65.js"></script>
@@ -213,8 +224,8 @@
   <script src="namespace-detail-v81.js"></script>
   <script src="namespace-menu-v81.js"></script>
   <script src="audit-detail-v81.js"></script>
-  <script src="audit-filter-v81.js"></script>
   <script src="group-permissions-v83.js"></script>
-  <script src="audit-filter-inline-v84.js"></script>
+  <script src="plugin-center-v96.js"></script>
+  <!-- endbundle -->
 </body>
 </html>

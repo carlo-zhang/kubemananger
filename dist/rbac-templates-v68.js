@@ -88,9 +88,12 @@
     const offset = (templatePage - 1) * templatePageSize;
     const pageItems = filtered.slice(offset, offset + templatePageSize);
     const rows = pageItems.map(item => `<details class="rbac-template-card"><summary><div class="rbac-template-card-head"><div><b>${e(item.displayName)}</b><code>${e(item.id)}</code></div><div class="rbac-template-summary-meta"><span class="scope-badge ${item.scope === 'ClusterRole' ? 'cluster' : ''}">${e(item.scope)}</span><span>${item.rules?.length || 0} 条规则</span><span>${item.bindingCount || 0} 个绑定</span><i>⌄</i></div></div></summary><div class="rbac-template-card-body">${item.description ? `<p>${e(item.description)}</p>` : ''}<div class="rbac-template-rules">${(item.rules || []).map(ruleSummary).join('')}</div><div class="rbac-template-card-foot"><span><b>${item.bindingCount || 0}</b> 个用户绑定</span><div class="row-actions"><button type="button" onclick="openRBACTemplateForm('${e(item.id)}')">编辑</button><button class="danger" type="button" onclick="deleteRBACTemplate('${e(item.id)}')" ${item.bindingCount ? 'disabled title="请先在用户管理中解绑"' : ''}>删除</button></div></div></div></details>`).join('');
-    box.innerHTML = `<div class="rbac-template-list">${rows || `<div class="empty-state">${needle ? '没有匹配的角色模板' : '尚未创建集群角色模板'}</div>`}</div><div class="pagination rbac-template-pagination"><span>共 ${filtered.length} 条</span><label>每页 <select data-template-page-size><option value="10" ${templatePageSize===10?'selected':''}>10</option><option value="20" ${templatePageSize===20?'selected':''}>20</option><option value="50" ${templatePageSize===50?'selected':''}>50</option></select></label><button type="button" data-template-page="prev" ${templatePage<=1?'disabled':''}>上一页</button><b>${templatePage} / ${pageCount}</b><button type="button" data-template-page="next" ${templatePage>=pageCount?'disabled':''}>下一页</button></div>`;
-    box.querySelector('[data-template-page-size]').onchange = event => { templatePageSize = Number(event.currentTarget.value) || 10; templatePage = 1; renderTemplates(); };
-    box.querySelectorAll('[data-template-page]').forEach(button => button.onclick = () => { templatePage += button.dataset.templatePage === 'next' ? 1 : -1; renderTemplates(); });
+    box.innerHTML = `<div class="rbac-template-list">${rows || `<div class="empty-state">${needle ? '没有匹配的角色模板' : '尚未创建集群角色模板'}</div>`}</div><div class="rbac-template-pagination"></div>`;
+    renderListPager(box.querySelector('.rbac-template-pagination'), {
+      total: filtered.length, page: templatePage, size: templatePageSize, id: 'templateListPageSize',
+      change(delta) { templatePage += delta; renderTemplates(); },
+      resize(size) { templatePageSize = size; templatePage = 1; renderTemplates(); }
+    });
   }
   window.refreshRBACTemplateFilterV78 = () => { templatePage = 1; renderTemplates(); };
 

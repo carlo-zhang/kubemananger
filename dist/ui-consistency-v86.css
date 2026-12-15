@@ -7,7 +7,7 @@
    and make every control readable in the light theme. */
 .resource-filterbar.helm-store-filter.helm-store-filter-v86 {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(150px, .3fr) minmax(88px, .15fr) auto;
+  grid-template-columns: minmax(320px, 1fr) minmax(150px, .3fr) auto;
   align-items: end;
   gap: 10px 12px;
 }
